@@ -651,6 +651,15 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 .benefits li::before{content:"";position:absolute;left:4px;top:7px;width:8px;height:8px;border-radius:50%;background:#d62828}
 .benefits b{font-weight:600}
 .benefits span{color:var(--text2);font-size:13px;line-height:1.45}
+.xmas-hint{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);margin-bottom:var(--s5);border-radius:var(--r-m);background:linear-gradient(100deg,#123a27,#1f5b3b);color:#fff;box-shadow:var(--sh1);flex-wrap:wrap}
+.xmas-hint>div{flex:1;min-width:180px;display:grid;gap:1px}
+.xmas-hint small{color:#f2c94c;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.xmas-hint b{font-weight:600}
+.xmas-hint span{font-size:13px;opacity:.85}
+.xmas-hint .xh-i{display:grid;place-items:center;flex:none}
+.xmas-hint .btn{background:rgba(255,255,255,.14);color:#fff;border:0}
+.xmas-hint .btn:hover{background:rgba(255,255,255,.22)}
+.xmas-hint .icon-btn{color:#fff}
 
 </style>
 </head>
@@ -1476,6 +1485,7 @@ VIEWS.overzicht = (_, n) => {
     title: 'Overzicht',
     html: `${ph(`${greet()}, ${ME.name}`, `Dit staat er deze week op de planning en dit wacht op jou.`)}
     ${appTipsHtml()}
+    ${xmasHintHtml()}
     ${low ? `<div class="notice" style="--c:var(--amber)"><div><b>Je bent de laatste tijd minder vaak figurant geweest</b><p>Jij: ${f.counts[ME.id]}×, crewgemiddelde: ${f.avg.toFixed(1).replace('.', ',')}×. Het wordt gewaardeerd als het een beetje in balans blijft.</p></div><a class="btn" href="#/figuranten">Bekijk wie er gezocht wordt</a></div>` : ''}
     <div class="grid">
       <div class="c7 stack">
@@ -2763,6 +2773,8 @@ const ACT = {
   pushon: () => enablePush(),
   pushoff: () => disablePush(),
   pushtest: async () => { try { const r = await store.pushCall({ action: 'test' }); toast(r.sent ? 'Testmelding verstuurd' : 'Geen apparaat gevonden. Zet meldingen opnieuw aan.'); } catch (e) { toast(e.message); } },
+  xmashint: () => { lsSet('vy-xmas-hint', String(Number(lsGet('vy-xmas-hint') || 0) + 1)); render(); },
+  xmashintoff: () => { lsSet('vy-xmas-hint-off', new Date().getFullYear() + ''); toast('Kersthints verborgen'); render(); },
   tipclose: el => { lsSet(el.dataset.k, '1'); render(); },
   newidea: () => ideaSheet(),
   ideareply: el => { const i = DB.ideas.find(x => x.id === el.dataset.id); sheet({ title: 'Reageren op idee', submit: 'Opslaan', body: `<p style="margin:0 0 12px;color:var(--text2)">${esc(i.text)}</p><label class="field"><span>Korte reactie</span><input name="reply" maxlength="160" value="${esc(i.reply || '')}" placeholder="Bijv. Komt in de volgende update"><small>${esc(nameOf(i.created_by))} ziet deze reactie bij zijn idee.</small></label>`, onSubmit: async fd => { await store.update('ideas', i.id, { reply: fd.get('reply').trim(), status: (i.status || 'nieuw') === 'nieuw' ? 'bekeken' : i.status }); toast('Reactie opgeslagen'); } }); },
@@ -3106,6 +3118,17 @@ function xmasSnow(ms = 7000) {
   s.innerHTML = Array.from({ length: 46 }, () => { const sz = 3 + Math.random() * 5; return `<i style="left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${(5 + Math.random() * 5).toFixed(1)}s;animation-delay:${(-Math.random() * 6).toFixed(1)}s;--x:${(Math.random() * 60 - 30).toFixed(0)}px;opacity:${(.5 + Math.random() * .5).toFixed(2)}"></i>`; }).join('');
   L.append(s); setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 1200); }, ms);
 }
+const XMAS_HINTS = [
+  ['Klik eens drie keer snel op het logo', 'Linksboven, het V!CTOR YOUTH-logo. Snel achter elkaar.'],
+  ['Typ “kerst” in de zoekbalk', 'Of “ho ho ho”. Kijk wat er gebeurt.'],
+  ['Zie je een boompje rechtsonder?', 'Het komt af en toe om de hoek kijken. Klik erop voordat het weer wegduikt.'],
+  ['Open Eerste Kerstdag in de agenda', 'Klik in de agenda op een kerstdag en kijk naar boven.']
+];
+function xmasHintHtml() {
+  if (!xmasSeason() || lsGet('vy-xmas-hint-off') === new Date().getFullYear() + '') return '';
+  const i = (Number(lsGet('vy-xmas-hint') || 0)) % XMAS_HINTS.length, [t, d] = XMAS_HINTS[i];
+  return `<div class="xmas-hint" role="note"><span class="xh-i" aria-hidden="true">${treeSvg(30)}</span><div><small>Kersthint ${i + 1} van ${XMAS_HINTS.length}</small><b>${t}</b><span>${d}</span></div><button class="btn sm" data-act="xmashint">Volgende hint</button><button class="icon-btn sm" data-act="xmashintoff" aria-label="Kersthints verbergen">${ICON.x}</button></div>`;
+}
 const xmasToast = () => toast(['Fijne kerst van de crew!', 'Gezegende kerstdagen!', 'Licht in het donker. Fijne kerst!'][Math.floor(Math.random() * 3)]);
 function xmasParty() { if (XM.busy) return; XM.busy = true; xmasLights(14000); xmasSnow(8000); setTimeout(() => xmasTrees(5), 300); setTimeout(xmasToast, 900); setTimeout(() => XM.busy = false, 9000); }
 function xmasPeek() {
@@ -3119,13 +3142,13 @@ function xmasInit() {
   const today = new Date().toDateString();
   // op de kerstdagen: lichtjes in de balk en één keer zachte sneeuw
   if (xmasDays()) { setTimeout(() => xmasLights(0), 800); if (lsGet('vy-xmas-snow') !== today) { lsSet('vy-xmas-snow', today); setTimeout(() => xmasSnow(6000), 1200); } }
-  // één keer per dag een kans op een boompje dat om de hoek kijkt
-  if (lsGet('vy-xmas-peek') !== today && Math.random() < .45) { lsSet('vy-xmas-peek', today); setTimeout(xmasPeek, 25000 + Math.random() * 50000); }
+  // een boompje dat om de hoek kijkt: kort na het openen, daarna om de paar minuten (hooguit 6 keer)
+  let peeks = 0; const next = d => setTimeout(() => { if (document.visibilityState === 'visible') { xmasPeek(); peeks++; } if (peeks < 6) next(120000 + Math.random() * 90000); }, d);
+  next(12000 + Math.random() * 15000);
 }
 // verstopte triggers
-document.addEventListener('click', e => { if (!xmasSeason() || !e.target.closest('.side-top .logo')) return; const now = Date.now(); XM.taps = XM.taps.filter(t => now - t < 2500).concat(now); if (XM.taps.length >= 5) { XM.taps = []; xmasParty(); } });
+document.addEventListener('click', e => { if (!xmasSeason() || !e.target.closest('.side-top .logo')) return; const now = Date.now(); XM.taps = XM.taps.filter(t => now - t < 2000).concat(now); if (XM.taps.length >= 3) { XM.taps = []; xmasParty(); } });
 document.addEventListener('input', e => { if (e.target.id === 'q' && xmasSeason() && /^\s*(kerst|christmas|ho\s*ho\s*ho|merry)\s*$/i.test(e.target.value)) xmasTrees(6); });
-addEventListener('keydown', e => { const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']; XM.keys = XM.keys.concat(e.key).slice(-10); if (XM.keys.join() === seq.join()) { XM.keys = []; xmasParty(); } });
 
 /* ============================================================
    Rondleidingen
@@ -3332,7 +3355,7 @@ const CHANGELOG = [
     { t: 'Meldingen op je telefoon', d: 'Krijg een seintje als je datums moet prikken, mag stemmen of er een vergadering gepland wordt. Je kiest zelf welke meldingen je wilt, bij Account › Meldingen.' },
     { t: 'Herinnering om 18:30', d: 'Wacht er nog iets op je? Dan krijg je hooguit één keer per dag een korte herinnering.' },
     { t: 'Gouden idee-knop', d: 'De knop om een idee in te dienen is nu goud, zodat je hem makkelijk vindt.', page: 'overzicht' },
-    { t: 'Er is iets verstopt…', d: 'In december zit er hier en daar een verrassing in de app. Kijk goed rond.' }
+    { t: 'Er is iets verstopt…', d: 'In december zit er hier en daar een verrassing in de app. Op het overzicht staat een hint.' }
   ] },
   { v: '1.6', date: '2026-12-16', title: 'Updates en ideeën', items: [
     { t: 'Versienummer en wat er nieuw is', d: 'Bij elke update zie je welke versie het is en wat er veranderd is. Je vindt alles terug onder Account › Over deze app.' },
