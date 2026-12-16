@@ -1,0 +1,21 @@
+{
+  "name": "V!CTOR YOUTH Crew",
+  "short_name": "VY Crew",
+  "description": "De werkplek van de V!CTOR YOUTH-crew: agenda, concepten, content en planning.",
+  "lang": "nl",
+  "id": "/",
+  "start_url": "/?app=1#/overzicht",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Agenda", "url": "/#/agenda", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Content", "url": "/#/uitleg", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
