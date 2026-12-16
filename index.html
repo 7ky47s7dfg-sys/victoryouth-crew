@@ -491,6 +491,30 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 @media (max-width:760px){.design-mode .bm-host{padding:0 var(--s2) var(--s2)}.job-t{display:none}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
+/* ---------- rondleiding ---------- */
+.tour{position:fixed;inset:0;z-index:90}
+.tour-block{position:absolute;inset:0}
+.tour.center .tour-block{background:rgba(10,10,14,.55)}
+.tour-spot{position:absolute;border-radius:var(--r-m);box-shadow:0 0 0 9999px rgba(10,10,14,.55),0 0 0 2px #fff inset;pointer-events:none;transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease}
+.tour-card{position:absolute;width:360px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--text);border-radius:var(--r-l);box-shadow:var(--sh2);padding:var(--s4);outline:none}
+.tour.center .tour-card{left:50%;top:50%;transform:translate(-50%,-50%)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.02em}
+.tour-bar{height:3px;border-radius:2px;background:var(--press);margin:var(--s2) 0 var(--s3);overflow:hidden}
+.tour-bar i{display:block;height:100%;background:var(--accent);transition:width .25s ease}
+.tour-card h3{font-family:var(--brand);text-transform:uppercase;font-size:24px;line-height:1.05;margin:0 0 var(--s2);letter-spacing:.01em}
+.tour-card p{margin:0 0 var(--s3);line-height:1.5}
+.tour-more{background:none;border:0;padding:0;margin:0 0 var(--s3);font:inherit;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tour-more:hover{color:var(--text)}
+.tour-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.tour-more-t{display:none;color:var(--text2);font-size:13px}
+.tour-card.open .tour-more{display:none}
+.tour-card.open .tour-more-t{display:block}
+.tour-next{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:0 0 var(--s3)}
+.tour-next small{width:100%;color:var(--text2);font-size:11px;font-weight:600}
+.tour-f{display:flex;align-items:center;gap:var(--s2)}
+.tour-f .spacer{flex:1}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-bar i{transition:none}}
+
 </style>
 </head>
 <body>
@@ -559,6 +583,7 @@ const ICON = {
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   download: I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>'),
+  help: I('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7"/><path d="M12 16.9v.1"/>'),
   brush: I('<path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/>'),
   user: I('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.7-3.6 3.5-5.5 7-5.5s6.3 1.9 7 5.5"/>'),
   film: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3 9.5h5M16 9.5h5M3 14.5h5M16 14.5h5"/>'),
@@ -572,7 +597,7 @@ const ICON = {
   star: I('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
   trash: I('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'),
 };
-const typeIcon = t => ({ draaidag: ICON.film, upload: ICON.upload, vergadering: ICON.meet, evenement: ICON.star, optie: ICON.vote, post: ICON.post })[t] || ICON.cal;
+const typeIcon = t => ({ draaidag: ICON.film, upload: ICON.upload, vergadering: ICON.meet, evenement: ICON.star, optie: ICON.vote, post: ICON.post, feestdag: ICON.star })[t] || ICON.cal;
 
 /* ---------- instellingen ---------- */
 const DEFAULTS = {
@@ -591,7 +616,7 @@ const DEFAULTS = {
 };
 const S = k => { const r = DB.settings.find(x => x.key === k); let v = r ? r.value : undefined; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} } return v ?? DEFAULTS[k]; };
 const labelOf = id => S('labels').find(l => l.id === id);
-const typeOf = id => S('eventTypes').find(t => t.id === id) || { id, name: id ? id[0].toUpperCase() + id.slice(1) : 'Overig', color: '#8a8a93' };
+const typeOf = id => S('eventTypes').find(t => t.id === id) || (id === 'feestdag' ? { id, name: 'Christelijke feestdag', color: '#c9a227', rsvp: false, system: true } : id === 'post' ? { id, name: 'Content online', color: '#4cb8f5', rsvp: false, system: true } : null) || { id, name: id ? id[0].toUpperCase() + id.slice(1) : 'Overig', color: '#8a8a93' };
 const tag = (id, lg) => { const l = labelOf(id); if (!l) return ''; const light = lum(l.color) > .85; const dark = lum(l.color) < .02; return `<span class="tag${lg ? ' lg' : ''}${light ? ' light' : ''}${dark ? ' dark-edge' : ''}" style="--c:${l.color};--t:${onColor(l.color)}">${esc(l.name)}</span>`; };
 
 /* ---------- mensen en rechten ---------- */
@@ -644,7 +669,7 @@ const roleNames = p => { const r = p.roles || []; const out = []; if (r.includes
    Opslag: demo (localStorage) of Supabase
    ============================================================ */
 function demoStore() {
-  const KEY = 'vycrew-demo-v4', SES = 'vycrew-demo-session';
+  const KEY = 'vycrew-demo-v5', SES = 'vycrew-demo-session';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   let mem = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
@@ -670,7 +695,7 @@ function demoStore() {
       const username = String(b.username || '').trim().toLowerCase();
       if (!/^[a-z0-9._-]{2,30}$/.test(username)) throw new Error('Gebruik 2 tot 30 kleine letters of cijfers voor de gebruikersnaam.');
       if (mem.profiles.some(x => x.username === username)) throw new Error('Deze gebruikersnaam is al in gebruik.');
-      const prof = { id: 'u-' + username, username, name: b.name, title: b.title, about: b.about, roles: b.roles, must_change_pw: b.must !== false, active: true, _pw: b.password, created_at: nowIso() };
+      const prof = { id: 'u-' + username, username, name: b.name, title: b.title, about: b.about, roles: b.roles, must_change_pw: b.must !== false, active: true, tours_done: [], tour_roles: null, _pw: b.password, created_at: nowIso() };
       mem.profiles.push(prof); save(); sync(); return prof;
     },
     async register(b) {
@@ -685,7 +710,7 @@ function demoStore() {
       if (String(b.password || '').length < 8) throw new Error('Het wachtwoord moet minimaal 8 tekens hebben.');
       if (mem.gast_contact.some(c => c.phone === phone)) throw new Error('Met dit telefoonnummer is al iemand aangemeld.');
       const id = 'g-' + phone; const name = `${first} ${last}`;
-      mem.profiles.push({ id, username: phone, name, title: 'Gast', about: '', roles: ['gast'], must_change_pw: !!b.must, active, _pw: b.password, created_at: nowIso() });
+      mem.profiles.push({ id, username: phone, name, title: 'Gast', about: '', roles: ['gast'], must_change_pw: !!b.must, active, tours_done: [], tour_roles: null, _pw: b.password, created_at: nowIso() });
       mem.gast_contact.push({ user_id: id, first_name: first, last_name: last, phone, approved_at: active ? nowIso() : null, created_at: nowIso() });
       save(); sync(); return { id, phone, name };
     },
@@ -770,7 +795,7 @@ function seedDemo() {
     ['jenthe', 'Jenthe', 'Concept', 'Bedenkt de ideeën achter onze video’s.', ['concept']],
     ['jonathan', 'Jonathan', 'Tekst & inhoud', 'Schrijft mee aan onze teksten en inhoud.', ['uitleg']],
     ['louisa', 'Louisa', 'Script & edit', 'Schrijft scripts en monteert de video’s.', ['concept', 'vormgever']]];
-  const profiles = P.map(([username, name, title, about, roles]) => ({ id: 'u-' + username, username, name, title, about, roles, must_change_pw: false, active: true, created_at: T(-60) }));
+  const profiles = P.map(([username, name, title, about, roles]) => ({ id: 'u-' + username, username, name, title, about, roles, must_change_pw: false, active: true, created_at: T(-60), tours_done: [], tour_roles: username === 'jonathan' ? null : username === 'louisa' ? ['concept'] : roles }));
   const u = n => 'u-' + n;
   // eerstvolgende dinsdag
   let tue = new Date(t0); while (tue.getDay() !== 2) tue = addDays(tue, 1); tue = addDays(tue, -7);
@@ -863,9 +888,9 @@ function seedDemo() {
   transactions.find(t => t.description === 'Kersttruien voor de Run-video').evenement_id = 'ev1';
   transactions.find(t => t.description === 'Opbrengst winterfair').evenement_id = 'ev4';
   // gasten
-  profiles.push({ id: 'g-sanne', username: '31612345678', name: 'Sanne de Vries', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: true, created_at: T(-20) },
-    { id: 'g-pim', username: '31623456789', name: 'Pim Jansen', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: true, created_at: T(-9) },
-    { id: 'g-daan', username: '31687654321', name: 'Daan Bakker', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: false, created_at: T(-0.2) });
+  profiles.push({ id: 'g-sanne', username: '31612345678', name: 'Sanne de Vries', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: true, tours_done: [], tour_roles: ['gast'], created_at: T(-20) },
+    { id: 'g-pim', username: '31623456789', name: 'Pim Jansen', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: true, tours_done: [], tour_roles: ['gast'], created_at: T(-9) },
+    { id: 'g-daan', username: '31687654321', name: 'Daan Bakker', title: 'Gast', about: '', roles: ['gast'], must_change_pw: false, active: false, tours_done: [], tour_roles: ['gast'], created_at: T(-0.2) });
   const gast_contact = [['g-sanne', 'Sanne', 'de Vries', '31612345678', T(-19)], ['g-pim', 'Pim', 'Jansen', '31623456789', T(-8)], ['g-daan', 'Daan', 'Bakker', '31687654321', null]]
     .map(([user_id, first_name, last_name, phone, approved_at]) => ({ user_id, first_name, last_name, phone, approved_at, created_at: T(-20) }));
   // draaiplanning: groepjes voor de vragenserie
@@ -946,8 +971,60 @@ function recurText(ev) {
 // alle voorkomens in een periode als {ev, date}
 // een evenement met datum verschijnt automatisch in de agenda
 const evtAsEvent = e => ({ id: 'evt-' + e.id, evt: e.id, title: e.title, type: 'evenement', label: e.label, date: e.date, all_day: !e.time_start, time_start: e.time_start || '', time_end: e.time_end || '', location: e.location || '', recur: null, exdates: [] });
+
+/* ---------- christelijke feestdagen ---------- */
+// Pasen volgens de westerse kerkkalender (algoritme van Meeus/Jones/Butcher)
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da, 12);
+}
+const FEEST_INFO = {
+  'Driekoningen': 'Epifanie: de wijzen uit het oosten komen Jezus eren. Het licht van Christus is voor alle volken (Matteüs 2).',
+  'Biddag voor gewas en arbeid': 'Gebedsdag aan het begin van het groeiseizoen, op de tweede woensdag van maart. Veel kerken houden een dienst.',
+  'Aswoensdag': 'Begin van de veertigdagentijd: zes weken van bezinning op weg naar Pasen.',
+  'Palmzondag': 'Jezus rijdt Jeruzalem binnen op een ezel en wordt toegejuicht met palmtakken (Johannes 12). Begin van de Stille Week.',
+  'Witte Donderdag': 'Het laatste avondmaal van Jezus met zijn leerlingen, de avond voor zijn kruisiging.',
+  'Goede Vrijdag': 'Gedachtenis van de kruisiging en de dood van Jezus.',
+  'Stille Zaterdag': 'De dag van stilte tussen de kruisiging en de opstanding.',
+  'Eerste Paasdag': 'Het feest van de opstanding van Jezus uit de dood. Het belangrijkste feest van de kerk.',
+  'Tweede Paasdag': 'Tweede dag van het paasfeest.',
+  'Hemelvaartsdag': 'Veertig dagen na Pasen gaat Jezus terug naar de Vader (Handelingen 1).',
+  'Eerste Pinksterdag': 'De Heilige Geest wordt uitgestort over de leerlingen; de kerk wordt geboren (Handelingen 2).',
+  'Tweede Pinksterdag': 'Tweede dag van het pinksterfeest.',
+  'Trinitatis': 'Zondag van de Drie-eenheid: God de Vader, de Zoon en de Heilige Geest. Een week na Pinksteren.',
+  'Hervormingsdag': 'Op 31 oktober 1517 sloeg Maarten Luther zijn 95 stellingen aan. Begin van de Reformatie.',
+  'Allerheiligen': 'Gedachtenis van alle heiligen: alle gelovigen die ons zijn voorgegaan.',
+  'Dankdag voor gewas en arbeid': 'Dankdag na de oogst, op de eerste woensdag van november. Veel kerken houden een dienst.',
+  'Eeuwigheidszondag': 'Laatste zondag van het kerkelijk jaar. De gemeente gedenkt wie het afgelopen jaar zijn overleden.',
+  'Eerste Advent': 'Begin van het kerkelijk jaar en van de adventstijd: vier weken verwachting op weg naar Kerst.',
+  'Tweede Advent': 'Tweede zondag van de adventstijd.', 'Derde Advent': 'Derde zondag van de adventstijd.', 'Vierde Advent': 'Laatste zondag voor Kerst.',
+  'Kerstavond': 'De avond voor Kerst, met in veel kerken een kerstnachtdienst.',
+  'Eerste Kerstdag': 'Het feest van de geboorte van Jezus in Bethlehem (Lucas 2).',
+  'Tweede Kerstdag': 'Tweede dag van het kerstfeest.'
+};
+const FEEST_CACHE = {};
+function feestdagen(y) {
+  if (FEEST_CACHE[y]) return FEEST_CACHE[y];
+  const P = easter(y), e = n => iso(addDays(P, n)), fx = (m, d) => iso(new Date(y, m - 1, d, 12));
+  const nthWed = (m, n) => { const d1 = new Date(y, m - 1, 1, 12); return iso(addDays(d1, ((3 - d1.getDay() + 7) % 7) + 7 * (n - 1))); };
+  const xmas = new Date(y, 11, 25, 12), adv4 = addDays(xmas, -(xmas.getDay() || 7)), adv1 = addDays(adv4, -21);
+  const list = [['Driekoningen', fx(1, 6)], ['Biddag voor gewas en arbeid', nthWed(3, 2)], ['Aswoensdag', e(-46)], ['Palmzondag', e(-7)], ['Witte Donderdag', e(-3)], ['Goede Vrijdag', e(-2)], ['Stille Zaterdag', e(-1)],
+    ['Eerste Paasdag', e(0)], ['Tweede Paasdag', e(1)], ['Hemelvaartsdag', e(39)], ['Eerste Pinksterdag', e(49)], ['Tweede Pinksterdag', e(50)], ['Trinitatis', e(56)],
+    ['Hervormingsdag', fx(10, 31)], ['Allerheiligen', fx(11, 1)], ['Dankdag voor gewas en arbeid', nthWed(11, 1)], ['Eeuwigheidszondag', iso(addDays(adv1, -7))],
+    ['Eerste Advent', iso(adv1)], ['Tweede Advent', iso(addDays(adv1, 7))], ['Derde Advent', iso(addDays(adv1, 14))], ['Vierde Advent', iso(adv4)],
+    ['Kerstavond', fx(12, 24)], ['Eerste Kerstdag', fx(12, 25)], ['Tweede Kerstdag', fx(12, 26)]];
+  return (FEEST_CACHE[y] = list.map(([title, date]) => ({ id: 'fst-' + date + '-' + title.toLowerCase().replace(/\W+/g, '-'), title, type: 'feestdag', label: null, date, all_day: true, time_start: '', time_end: '', location: '', recur: null, exdates: [] })));
+}
+const feestAan = () => { try { return localStorage.getItem('vycrew-feest') !== 'uit'; } catch (e) { return true; } };
+function feestSheet(id) {
+  const y = +id.slice(4, 8), f = feestdagen(y).find(x => x.id === id); if (!f) return;
+  sheet({ title: f.title, submit: null, cancel: 'Sluiten', body: `<p style="margin:0 0 12px;color:var(--text2)">${fmtLong(f.date)}</p><p style="margin:0">${esc(FEEST_INFO[f.title] || '')}</p>` });
+}
 function occList(from, to, filter) {
   const out = [];
+  if (feestAan() && !isGuest(ME)) for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) feestdagen(y).forEach(ev => { if (ev.date >= from && ev.date <= to && (!filter || filter(ev))) out.push({ ev, date: ev.date }); });
   DB.events.forEach(ev => { if (filter && !filter(ev)) return; occurrences(ev, from, to).forEach(d => out.push({ ev, date: d })); });
   // open datumprikkers staan als optie in de agenda
   DB.prikkers.filter(p => p.status === 'open').forEach(p => { const c = DB.concepts.find(x => x.id === p.concept_id); DB.prikker_opties.filter(o => o.prikker_id === p.id).forEach(o => { const ev = { id: 'pko-' + p.id, title: 'Optie: ' + p.title, type: 'optie', label: c?.label || null, date: o.date, all_day: !o.time_start, time_start: o.time_start || '', time_end: o.time_end || '', location: p.location || '', recur: null, exdates: [] }; if ((!filter || filter(ev)) && o.date >= from && o.date <= to) out.push({ ev, date: o.date }); }); });
@@ -1010,6 +1087,7 @@ const evtSelect = (cur, name = 'evenement_id') => `<select name="${name}">${opt(
 /* ---------- meldingen ---------- */
 function notifications() {
   const out = []; if (!ME) return out;
+  out.push(...tourNotifs());
   DB.prikkers.filter(p => p.status === 'open' && DB.prikker_deelnemers.some(d => d.prikker_id === p.id && d.user_id === ME.id)).forEach(p => { const m = missingVotes('prikker', p.id, ME.id); if (m) out.push({ key: 'pk-' + p.id, page: 'planning/' + p.id, icon: ICON.film, c: 'var(--red)', t: `Wanneer kun je? ${p.title}`, s: `Nog ${m} ${m === 1 ? 'datum' : 'datums'} invullen` }); });
   if (can.guest()) return out;
   DB.vergaderingen.forEach(v => {
@@ -1135,6 +1213,7 @@ function renderShell() {
         <div class="pill"><button class="icon-btn" data-act="back" aria-label="Terug">${ICON.left}</button><button class="icon-btn" data-act="fwd" aria-label="Vooruit">${ICON.right}</button></div>
         <div class="bar-title" id="barTitle"></div><div class="spacer"></div>
         <span id="barAction"></span>
+        <button class="icon-btn" data-act="tourmenu" id="helpBtn" aria-label="Rondleidingen en uitleg">${ICON.help}</button>
         <button class="icon-btn" data-act="bell" id="bell" aria-label="Meldingen" aria-haspopup="true">${ICON.bell}</button>
       </header>
       <main class="content" id="content"></main>
@@ -1176,6 +1255,7 @@ function render() {
   c.innerHTML = `<div class="page${lastPage === location.hash ? '' : ' intro'}">${v.html}</div>`;
   c.scrollTop = keep;
   $('#app').classList.toggle('design-mode', !!v.design);
+  if (!TS.cur) setTimeout(tourCheck, 300);
   $('#barTitle').textContent = v.title;
   $('#barAction').innerHTML = v.action || '';
   document.title = `${v.title} · V!CTOR YOUTH Crew`;
@@ -1284,7 +1364,7 @@ VIEWS.agenda = () => {
     <div class="cal-head"><h2>${head}</h2><div class="pill"><button class="icon-btn" data-act="calprev" aria-label="Vorige">${ICON.left}</button><button class="icon-btn" data-act="calnext" aria-label="Volgende">${ICON.right}</button></div><button class="btn sm" data-act="caltoday">Vandaag</button><div class="spacer"></div>
     <div class="seg" role="group" aria-label="Weergave">${[['maand', 'Maand'], ['week', 'Week'], ['lijst', 'Lijst']].map(([k, l]) => `<button data-act="calview" data-v="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div></div>
     ${body}
-    <div class="chipset" style="margin-top:16px">${S('eventTypes').map(t => `<span class="chip" style="--c:${t.color};cursor:default"><span class="dot"></span>${esc(t.name)}</span>`).join('')}</div>`
+    <div class="chipset" style="margin-top:16px">${S('eventTypes').map(t => `<span class="chip" style="--c:${t.color};cursor:default"><span class="dot"></span>${esc(t.name)}</span>`).join('')}<button class="chip" style="--c:#c9a227" data-act="feesttoggle" aria-pressed="${feestAan()}"><span class="dot"></span>Christelijke feestdagen${feestAan() ? '' : ' (verborgen)'}</button></div>`
   };
 };
 
@@ -2462,6 +2542,7 @@ VIEWS.account = () => ({
     <button class="li with-icon" data-act="pw"><span class="ico">${ICON.key}</span><span class="main-t"><b>Wachtwoord wijzigen</b></span>${ICON.chev}</button>
   </div>
   <div class="group-h"><h3>Weergave</h3></div><div class="group"><div class="li"><span class="main-t"><b>Thema</b></span><div class="seg" role="group" aria-label="Thema">${[['systeem', 'Systeem'], ['licht', 'Licht'], ['donker', 'Donker']].map(([k, l]) => `<button data-act="theme" data-v="${k}" aria-pressed="${(UI.theme || 'systeem') === k}">${l}</button>`).join('')}</div></div></div>
+  <div class="group-h"><h3>Rondleidingen</h3></div><div class="group"><button class="li with-icon" data-act="tourmenu"><span class="ico">${ICON.help}</span><span class="main-t"><b>Rondleiding bekijken</b><small>${myTours().filter(k => toursDone().includes(k)).length} van ${myTours().length} gezien</small></span>${ICON.chev}</button></div>
   <button class="btn" data-act="logout">Uitloggen</button></section>
   <section class="c6"><div class="group-h"><h3>Jouw functies</h3></div><div class="group">${FUNCS.map(fn => `<div class="li"><span class="main-t"><b>${fn.name}</b><small>${fn.desc}</small></span><span class="val">${has(fn.id) ? '<span class="status" style="--c:var(--green)">Actief</span>' : '—'}</span></div>`).join('')}
     <div class="li"><span class="main-t"><b>Figurant</b><small>Iedereen kan zich aanmelden voor concepten.</small></span><span class="val"><span class="status" style="--c:var(--green)">Actief</span></span></div></div></section></div>`
@@ -2475,7 +2556,7 @@ function pwSheet(forced) {
     onSubmit: async (fd, d) => {
       const a = fd.get('p1'), b = fd.get('p2');
       if (a.length < 8) return fieldErr(d, 'p1', 'Gebruik minimaal 8 tekens.'); if (a !== b) return fieldErr(d, 'p2', 'De wachtwoorden zijn niet hetzelfde.');
-      await store.changePassword(a); await store.update('profiles', ME.id, { must_change_pw: false }); toast('Wachtwoord opgeslagen');
+      await store.changePassword(a); await store.update('profiles', ME.id, { must_change_pw: false }); toast('Wachtwoord opgeslagen'); setTimeout(tourCheck, 600);
     }
   });
 }
@@ -2490,7 +2571,9 @@ const ACT = {
   notif: el => { const x = $('.pop.bell')._n[+el.dataset.i]; closePops(); openNotif(x); },
   notifk: el => openNotif(notifications().find(x => x.key === el.dataset.k)),
   sres: el => { const x = $('.search-pop')._r[+el.dataset.i]; closePops(); $('#q').value = ''; if (x.ev) { const e = DB.events.find(z => z.id === x.ev); const nx = occurrences(e, today(), '2100-01-01')[0] || e.date; eventDetail(e.id, nx); } else go(x.h); },
-  newev: () => eventSheet(null), ev: (el, e) => { e.preventDefault(); const dlg = el.closest('dialog'); if (dlg) { dlg.close(); dlg.remove(); } if (el.dataset.id.startsWith('evt-')) return go('evenementen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pko-')) return go('planning/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('vgo-')) return go('vergaderingen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pst-')) return go('uitleg/' + el.dataset.id.slice(4)); eventDetail(el.dataset.id, el.dataset.date); },
+  tourmenu: () => { closePops(); tourMenu(); },
+  feesttoggle: () => { try { localStorage.setItem('vycrew-feest', feestAan() ? 'uit' : 'aan'); } catch (e) { } render(); },
+  newev: () => eventSheet(null), ev: (el, e) => { e.preventDefault(); const dlg = el.closest('dialog'); if (dlg) { dlg.close(); dlg.remove(); } if (el.dataset.id.startsWith('evt-')) return go('evenementen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pko-')) return go('planning/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('vgo-')) return go('vergaderingen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pst-')) return go('uitleg/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('fst-')) return feestSheet(el.dataset.id); eventDetail(el.dataset.id, el.dataset.date); },
   day: el => dayList(el.dataset.date), daylist: (el, e) => { e.stopPropagation(); dayList(el.dataset.date); },
   calview: el => { UI.cal = el.dataset.v; saveUI(); render(); },
   calprev: () => { const d = pd(UI.calCursor); UI.calCursor = iso(UI.cal === 'maand' ? new Date(d.getFullYear(), d.getMonth() - 1, 1, 12) : addDays(d, UI.cal === 'week' ? -7 : -30)); render(); },
@@ -2574,7 +2657,181 @@ const CHANGE = {
   ontwerpnodig: el => act(() => store.update('settings', 'ontwerpNodig', { value: Number(el.value) }, 'key'), 'Opgeslagen'),
   pubdate: el => act(() => store.update('posts', el.dataset.id, { publish_date: el.value || null }), el.value ? 'Postdatum: ' + fmtDay(el.value) : 'Postdatum gewist'),
 };
-function openNotif(x) { if (!x) return; if (x.open) eventDetail(x.open.ev, x.open.date); else if (x.page) go(x.page); }
+/* ============================================================
+   Rondleidingen
+   ============================================================ */
+const NAV = id => `#nav a[href="#/${id}"]`;
+const TOURS = {
+  basis: { name: 'De crew-omgeving', desc: 'Waar je alles vindt en hoe het werkt.', min: 4, steps: [
+    { page: 'overzicht', title: 'Welkom bij de crew', text: 'Dit is de werkplek van de V!CTOR YOUTH-crew. In een paar minuten zie je waar alles staat en hoe het werkt.', more: 'Je kunt elke stap overslaan of de hele rondleiding stoppen. Je vindt hem later terug onder het vraagteken rechtsboven en bij je account.' },
+    { page: 'overzicht', el: '#nav', title: 'Het menu', text: 'Links staan alle onderdelen. Een rood getal betekent dat daar iets op jou wacht.', more: 'Op je telefoon open je het menu met de knop linksboven. Onder Maken staat alles rond video’s en posts, onder Crew de vergaderingen, de kas en de crewleden.' },
+    { page: 'overzicht', el: '#bell', title: 'Meldingen', text: 'Hier zie je wat jouw actie nodig heeft: stemmen, beschikbaarheid doorgeven, reageren op een concept.', more: 'Klik op een melding en je gaat er direct naartoe. Als je het gedaan hebt, verdwijnt de melding vanzelf.' },
+    { page: 'overzicht', el: '.search', title: 'Zoeken', text: 'Zoek snel naar een concept, post of agenda-item.' },
+    { page: 'overzicht', el: '#content', title: 'Overzicht', text: 'Je startpagina: wat er vandaag en de komende week gebeurt en wat er op je wacht.' },
+    { page: 'agenda', el: '.cal-head', title: 'De agenda', text: 'De gezamenlijke planning: draaidagen, uploads, vergaderingen en evenementen. Wissel tussen maand, week en lijst.', more: 'Klik op een dag om daar iets toe te voegen. Klik op een item om de details te zien en door te geven of je erbij bent.' },
+    { page: 'agenda', el: '#barAction', title: 'Iets toevoegen', text: 'Iedereen kan iets in de agenda zetten. Herhalingen stel je één keer in, bijvoorbeeld elke dinsdag tot de zomer.', more: 'Kies Herhalen en dan bijvoorbeeld Elke week, op welke dagen en tot wanneer. Eén keer overslaan kan ook, zonder de hele reeks aan te passen.' },
+    { page: 'agenda', el: '[data-act=feesttoggle]', title: 'Kleuren en feestdagen', text: 'Elke kleur is een soort item. De christelijke feestdagen staan er ook in; klik erop voor een korte uitleg.', more: 'Wil je de feestdagen niet zien? Klik op de knop Christelijke feestdagen om ze te verbergen. Dat geldt alleen voor jou.' },
+    { page: 'concepten', el: '#content', title: 'Concepten', text: 'Hier staan de ideeën voor video’s. Geef je mening met goed, goed maar… of niet goed, en meld je aan als figurant.', more: 'Een schets is nog een werkversie van de conceptdenkers. Zodra hij definitief is, kan iedereen reageren en meedoen.' },
+    { page: 'figuranten', el: '#content', title: 'Figuranten', text: 'Zo houden we het eerlijk: je ziet hoe vaak iedereen meedoet. Doe je minder mee dan gemiddeld, dan krijg je een seintje.' },
+    { page: 'uitleg', el: '#content', title: 'Content', text: 'Reels, posts en videoposts, van idee tot online. Je stemt mee over de tekst en over het ontwerp.', more: 'Een post of videopost gaat pas verder als er genoeg keer akkoord is gegeven en niemand bezwaar heeft. Bij bezwaar schrijf je kort wat er beter moet.' },
+    { page: 'ontwerpen', el: '#bmHost', title: 'Ontwerpen', text: 'De Brandmaker zit erin: Thumbnailmaker, Postmaker en Videopostmaker, in de V!CTOR YOUTH-stijl.', more: 'Open je hem vanaf een post, dan staat de tekst er al in en wordt wat je exporteert bij die post bewaard.' },
+    { page: 'planning', el: '#content', title: 'Draaiplanning', text: 'Zit je in een groepje dat gaat filmen? Hier vink je aan welke datums je kunt. Zodra een datum vastligt, staat hij in de agenda.' },
+    { page: 'evenementen', el: '#content', title: 'Evenementen', text: 'Zoals Run of de Victorizza-avond. Stel zelf een idee voor, meld je als helper of pak een taak op.' },
+    { page: 'vergaderingen', el: '#content', title: 'Vergaderingen', text: 'Geef door wanneer je kunt. Na de vergadering vind je hier de notulen.' },
+    { page: 'crew', el: '#content', title: 'Crewleden', text: 'Wie zit er in de crew en wie doet wat.' },
+    { page: 'account', el: '#me', title: 'Jouw account', text: 'Wachtwoord wijzigen, licht of donker thema, en alle rondleidingen staan hier.', end: true }
+  ] },
+  concept: { name: 'Conceptdenker', desc: 'Concepten maken, schetsen en figuranten zoeken.', role: 'concept', min: 1, steps: [
+    { page: 'concepten', el: '#barAction', title: 'Een concept maken', text: 'Begin met een schets: alleen conceptdenkers zien hem. Werk het idee, het script en de benodigde figuranten uit.', more: 'Bij figuranten kies je rollen (bijv. “moeder”, “vriend”) of een minimum en maximum aantal mensen.' },
+    { page: 'concepten', el: '#content', title: 'Definitief maken', text: 'Klaar? Maak de schets definitief. Dan kan de hele crew reageren en zich aanmelden als figurant.', more: 'Op de pagina van een concept zie je de reacties, wie meedoet en welke rollen nog open zijn. Is het gefilmd? Dan kun je er meteen een reel van maken.' }
+  ] },
+  uitleg: { name: 'Postmaker', desc: 'Posts en videoposts klaarzetten.', role: 'uitleg', min: 1, steps: [
+    { page: 'uitleg', el: '#barAction', title: 'Nieuwe content', text: 'Kies Post of Videopost en schrijf de tekst per slide. Zet een regel met --- tussen de slides.', more: 'De eerste regel van een slide wordt de kop. Een regel die begint met “Bron:” wordt de bron. Bij een videopost beschrijf je welk stuk uit de preek je gebruikt.' },
+    { page: 'uitleg', el: '#content', title: 'Van tekst naar ontwerp', text: 'Eerst keurt de crew de tekst goed. Daarna maak je het ontwerp zelf, of laat je het aan de vormgever over.', more: 'Kies ook een postdatum. Dan staat het item in de agenda en weet iedereen wanneer het online komt.' }
+  ] },
+  vormgever: { name: 'Vormgever', desc: 'Ontwerpen voor alle content.', role: 'vormgever', min: 1, steps: [
+    { page: 'uitleg', el: '[data-act=pfilter][data-v=ontwerp]', title: 'Wat wacht op een ontwerp', text: 'Onder Ontwerp staat alles waarvan de tekst is goedgekeurd. Je krijgt ook een melding als iets een ontwerp nodig heeft.' },
+    { page: 'ontwerpen', el: '#bmHost', title: 'Ontwerpen vanaf een item', text: 'Open de Brandmaker vanaf een post. De tekst en het label staan er al in. Wat je exporteert, komt vanzelf bij die post te staan.', more: 'Pas je een ontwerp aan, dan stemt de crew opnieuw. Je kunt voor alle content ontwerpen, ook als de maker er zelf niet uitkomt.' }
+  ] },
+  penning: { name: 'Penningmeester', desc: 'De kas bijhouden.', role: 'penning', min: 1, steps: [
+    { page: 'kas', el: '#content', title: 'De kas', text: 'Boek inkomsten en uitgaven, met een categorie en eventueel een koppeling aan een evenement.', more: 'Bovenaan zie je het saldo en wat er per categorie in- en uitgaat.' }
+  ] },
+  evenement: { name: 'Evenementenorganisator', desc: 'Evenementen plannen en organiseren.', role: 'evenement', min: 1, steps: [
+    { page: 'evenementen', el: '#content', title: 'Evenementen organiseren', text: 'Zet een idee om naar een gepland evenement: datum, taken, helpers en budget. Een gepland evenement staat vanzelf in de agenda.', more: 'Je kunt video-concepten, agenda-items en boekingen in de kas aan een evenement koppelen.' }
+  ] },
+  productie: { name: 'Productiemanager', desc: 'Draaidagen, groepjes, gasten en vergaderingen.', role: 'productie', min: 2, steps: [
+    { page: 'planning', el: '#content', title: 'Groepjes en datumprikkers', text: 'Maak een groepje van crew en gasten die samen filmen, zet datumopties uit en vul de draaidaginfo in.', more: 'Open opties staan als Optie in de agenda. Met Vastleggen wordt het een definitieve draaidag.' },
+    { page: 'gasten', el: '#content', title: 'Gasten', text: 'Deel de aanmeldlink met figuranten van buiten de crew en laat ze toe. Je ziet hier ook hun telefoonnummer.' },
+    { page: 'vergaderingen', el: '#barAction', title: 'Vergaderingen plannen', text: 'Zet datum- en tijdopties uit. Na het vastleggen deel je de vergadering met één klik op WhatsApp.' }
+  ] },
+  notulist: { name: 'Notulist', desc: 'Notulen bij vergaderingen.', role: 'notulist', min: 1, steps: [
+    { page: 'vergaderingen', el: '#content', title: 'Notulen', text: 'Open een vastgelegde vergadering en schrijf daar de notulen. Een bijlage (PDF of Word) kan ook.' }
+  ] },
+  beheer: { name: 'Beheer', desc: 'Accounts, functies en instellingen.', role: 'beheer', min: 2, steps: [
+    { page: 'beheer', el: '#content', title: 'Functies en instellingen', text: 'Geef crewleden functies, maak accounts aan, stel wachtwoorden opnieuw in en beheer labels en agenda-soorten.', more: 'Iemand die er een functie bij krijgt, krijgt automatisch een melding met een korte rondleiding.' },
+    { page: 'gasten', el: '#content', title: 'Gasten toelaten', text: 'Nieuwe gasten staan op de wachtlijst tot jij of een productiemanager ze toelaat.' }
+  ] },
+  stats: { name: 'Productiviteit', desc: 'Wie draagt wat bij.', role: 'admin', min: 1, steps: [
+    { page: 'statistieken', el: '#content', title: 'Productiviteit', text: 'Hier zie je per crewlid de bijdragen over een periode: concepten, content, ontwerpen, reacties, figurantwerk en aanwezigheid.' }
+  ] },
+  gast: { name: 'Je planning', desc: 'Hoe je als gast meedoet.', role: 'gast', min: 1, steps: [
+    { page: 'planning', title: 'Welkom', text: 'Fijn dat je meedoet met V!CTOR YOUTH. Hier zie je alleen wat voor jou belangrijk is.' },
+    { page: 'planning', el: '#content', title: 'Je planning', text: 'Je ziet de groepjes waarin je zit. Vink bij elke datumoptie aan of je kunt. Ligt de datum vast, dan zie je hier de draaidag met tijd en plek.' },
+    { page: 'account', el: '#content', title: 'Je account', text: 'Hier wijzig je je wachtwoord.', end: true }
+  ] }
+};
+const roleTour = r => Object.keys(TOURS).find(k => TOURS[k].role === r);
+const myTours = () => isGuest(ME) ? ['gast'] : ['basis', ...Object.keys(TOURS).filter(k => TOURS[k].role && TOURS[k].role !== 'gast' && (TOURS[k].role === 'admin' ? can.stats() : has(TOURS[k].role)))];
+const toursDone = () => ME.tours_done || [];
+async function markTour(id) { if (toursDone().includes(id)) return; try { await store.update('profiles', ME.id, { tours_done: [...toursDone(), id] }); } catch (e) { console.warn(e); } }
+async function ackRoles() { try { await store.update('profiles', ME.id, { tour_roles: ME.roles || [] }); } catch (e) { console.warn(e); } }
+const newRoles = () => (ME.roles || []).filter(r => r !== 'gast' && roleTour(r) && !(ME.tour_roles || []).includes(r));
+const TS = { session: {}, cur: null };
+function tourNotifs() {
+  if (!ME || ME.must_change_pw || ME.tour_roles === undefined) return [];
+  const out = [];
+  if (ME.tour_roles === null && !isGuest(ME)) out.push({ key: 'tour-basis', run: 'basis', icon: ICON.help, t: 'Rondleiding door de crew-omgeving', s: 'Ontdek in een paar minuten waar alles staat' });
+  else newRoles().forEach(r => out.push({ key: 'tour-' + r, run: roleTour(r), icon: ICON.help, c: '#4cb8f5', t: `Nieuwe functie: ${FUNCS.find(f => f.id === r)?.name || TOURS[roleTour(r)].name}`, s: 'Bekijk kort waar je wat vindt' }));
+  return out;
+}
+// bij het opstarten: welkom of nieuwe functie
+function tourCheck() {
+  if (!ME || ME.must_change_pw || TS.cur || document.querySelector('dialog[open]') || ME.tour_roles === undefined) return;
+  if (isGuest(ME)) { if (ME.tour_roles === null && !TS.session.gast) { TS.session.gast = 1; ackRoles(); startTour('gast'); } return; }
+  if (ME.tour_roles === null) {
+    if (TS.session.basis) return; TS.session.basis = 1;
+    sheet({ title: `Welkom, ${esc(ME.name.split(' ')[0])}`, submit: 'Rondleiding starten', cancel: 'Later',
+      body: `<p style="margin:0 0 12px">Wil je een korte rondleiding? In ongeveer ${TOURS.basis.min} minuten zie je waar alles staat en hoe het werkt.</p><p style="margin:0;color:var(--text2)">Je kunt elke stap overslaan. Later vind je de rondleiding onder het vraagteken rechtsboven.</p>`,
+      extra: `<button type="button" class="btn plain" data-tourno>Niet nodig</button>`,
+      onOpen: d => d.querySelector('[data-tourno]').addEventListener('click', async () => { d.close(); d.remove(); await ackRoles(); await markTour('basis'); toast('Prima. Het vraagteken rechtsboven helpt je verder.'); }),
+      onSubmit: async () => { await ackRoles(); setTimeout(() => startTour('basis'), 50); } });
+    return;
+  }
+  const nr = newRoles().filter(r => !TS.session['r-' + r]); if (!nr.length) return;
+  nr.forEach(r => TS.session['r-' + r] = 1);
+  const names = nr.map(r => FUNCS.find(f => f.id === r)?.name || TOURS[roleTour(r)].name);
+  sheet({ title: 'Je hebt er een functie bij!', submit: nr.length > 1 ? 'Laat zien' : 'Laat zien', cancel: 'Later',
+    body: `<p style="margin:0 0 12px">Je bent nu <b>${names.map(esc).join('</b> en <b>')}</b>.</p><p style="margin:0;color:var(--text2)">Wil je een korte rondleiding, zodat je weet waar je wat kunt vinden? Het duurt ongeveer ${nr.reduce((a, r) => a + TOURS[roleTour(r)].min, 0)} minuut.</p>`,
+    extra: `<button type="button" class="btn plain" data-tourno>Nee, dank je</button>`,
+    onOpen: d => d.querySelector('[data-tourno]').addEventListener('click', async () => { d.close(); d.remove(); await ackRoles(); }),
+    onSubmit: async () => { await ackRoles(); setTimeout(() => startTour(nr.map(roleTour)), 50); } });
+}
+function tourMenu() {
+  const list = myTours();
+  sheet({ title: 'Rondleidingen', submit: null, cancel: 'Sluiten',
+    body: `<p style="margin:0 0 12px;color:var(--text2)">Kies een rondleiding. Je kunt altijd tussendoor stoppen.</p><div class="group" style="margin:0">${list.map(k => `<button type="button" class="li with-icon" data-tourstart="${k}"><span class="ico">${ICON.help}</span><span class="main-t"><b>${TOURS[k].name}</b><small>${TOURS[k].desc} · ${TOURS[k].steps.length} stappen</small></span><span class="val">${toursDone().includes(k) ? '<span class="status" style="--c:var(--green)">Gezien</span>' : ''}</span>${ICON.chev}</button>`).join('')}</div>`,
+    onOpen: d => d.querySelectorAll('[data-tourstart]').forEach(b => b.addEventListener('click', () => { d.close(); d.remove(); startTour(b.dataset.tourstart); })) });
+}
+async function startTour(ids) {
+  ids = [].concat(ids).filter(k => TOURS[k]); if (!ids.length) return;
+  const steps = ids.flatMap(k => TOURS[k].steps.map((s, i) => ({ ...s, tour: k, first: i === 0, last: i === TOURS[k].steps.length - 1 })));
+  if (ids.length > 1 || ids[0] !== 'basis') steps.forEach(s => { if (s.first && ids.length > 1) s.title = TOURS[s.tour].name + ': ' + s.title; });
+  closePops(); endTour(true);
+  const el = document.createElement('div'); el.className = 'tour'; el.innerHTML = `<div class="tour-block"></div><div class="tour-spot" hidden></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourT" tabindex="-1"></div>`;
+  document.body.append(el);
+  TS.cur = { ids, steps, i: 0, el, back: location.hash };
+  TS.onKey = e => { if (!TS.cur) return; if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') tourStep(1); else if (e.key === 'ArrowLeft') tourStep(-1); };
+  TS.onResize = () => TS.cur && placeTour();
+  addEventListener('keydown', TS.onKey); addEventListener('resize', TS.onResize);
+  el.addEventListener('click', e => { const a = e.target.closest('[data-t]'); if (!a) return; const t = a.dataset.t;
+    if (t === 'next') tourStep(1); else if (t === 'prev') tourStep(-1); else if (t === 'skip') endTour(); else if (t === 'more') { a.closest('.tour-card').classList.toggle('open'); a.setAttribute('aria-expanded', a.closest('.tour-card').classList.contains('open')); placeTour(); }
+    else if (t === 'tour') { const k = a.dataset.k; endTour(true); startTour(k); } });
+  showStep();
+}
+async function tourStep(d) {
+  const c = TS.cur; if (!c) return; const s = c.steps[c.i];
+  if (d > 0 && s.last) await markTour(s.tour);
+  if (d > 0 && c.i === c.steps.length - 1) return endTour(true);
+  c.i = Math.max(0, Math.min(c.steps.length - 1, c.i + d)); showStep();
+}
+async function showStep() {
+  const c = TS.cur, s = c.steps[c.i];
+  if (route().page !== s.page || route().id) { go(s.page); await new Promise(r => setTimeout(r, 120)); }
+  if (!TS.cur) return;
+  if (innerWidth < 900 && s.el === '#nav') { /* menu zit op de telefoon achter de knop */ }
+  const total = c.steps.length, last = c.i === total - 1;
+  const others = last && s.tour === 'basis' ? myTours().filter(k => k !== 'basis' && !c.ids.includes(k)) : [];
+  c.el.querySelector('.tour-card').classList.remove('open');
+  c.el.querySelector('.tour-card').innerHTML = `<div class="tour-top"><span>${c.ids.length === 1 ? 'Rondleiding' : 'Rondleiding'} · ${c.i + 1} van ${total}</span><button class="icon-btn sm" data-t="skip" aria-label="Rondleiding sluiten">${ICON.x}</button></div>
+    <div class="tour-bar"><i style="width:${(c.i + 1) / total * 100}%"></i></div>
+    <h3 id="tourT">${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    ${s.more ? `<button class="tour-more" data-t="more" aria-expanded="false">Lees meer</button><p class="tour-more-t">${esc(s.more)}</p>` : ''}
+    ${others.length ? `<div class="tour-next"><small>Jouw functies</small>${others.map(k => `<button class="btn sm" data-t="tour" data-k="${k}">${TOURS[k].name}</button>`).join('')}</div>` : ''}
+    <div class="tour-f"><button class="btn plain sm" data-t="skip">${last ? 'Sluiten' : 'Overslaan'}</button><span class="spacer"></span>${c.i ? `<button class="btn sm" data-t="prev">Vorige</button>` : ''}<button class="btn primary sm" data-t="next">${last ? 'Klaar' : 'Volgende'}</button></div>`;
+  placeTour(true);
+  c.el.querySelector('[data-t=next]').focus({ preventScroll: true });
+}
+function tourTarget(s) {
+  if (!s.el) return null; const t = $(s.el); if (!t) return null;
+  const r = t.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth) return null; return t;
+}
+function placeTour(scroll) {
+  const c = TS.cur; if (!c) return; const s = c.steps[c.i], card = c.el.querySelector('.tour-card'), spot = c.el.querySelector('.tour-spot');
+  const t = tourTarget(s);
+  if (t && scroll) { const r0 = t.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > innerHeight) t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  card.style.cssText = ''; c.el.classList.toggle('center', !t);
+  if (!t) { spot.hidden = true; return; }
+  const big = t.id === 'content' || t.id === 'bmHost';
+  let r = t.getBoundingClientRect(); const pad = big ? 4 : 6;
+  r = { left: Math.max(4, r.left - pad), top: Math.max(4, r.top - pad), right: Math.min(innerWidth - 4, r.right + pad), bottom: Math.min(innerHeight - 4, r.bottom + pad) };
+  spot.hidden = false; Object.assign(spot.style, { left: r.left + 'px', top: r.top + 'px', width: (r.right - r.left) + 'px', height: (r.bottom - r.top) + 'px' });
+  const cw = Math.min(360, innerWidth - 24), ch = card.offsetHeight, m = 12;
+  if (innerWidth < 600) { card.style.left = '12px'; card.style.right = '12px'; card.style.bottom = '12px'; card.style.top = 'auto'; card.style.width = 'auto'; return; }
+  let left, top;
+  if (big) { left = r.right - cw - 24; top = Math.max(r.top + 24, innerHeight - ch - 32); }
+  else if (r.right + m + cw < innerWidth && r.right - r.left < innerWidth / 3 && r.left < innerWidth / 3) { left = r.right + m; top = r.bottom - r.top > innerHeight * .6 ? 96 : r.top; }
+  else if (r.bottom + m + ch < innerHeight) { left = r.left; top = r.bottom + m; }
+  else { left = r.left; top = r.top - m - ch; }
+  left = Math.max(12, Math.min(innerWidth - cw - 12, left)); top = Math.max(12, Math.min(innerHeight - ch - 12, top));
+  Object.assign(card.style, { left: left + 'px', top: top + 'px', width: cw + 'px' });
+}
+function endTour(silent) {
+  const c = TS.cur; if (!c) return; TS.cur = null; c.el.remove();
+  removeEventListener('keydown', TS.onKey); removeEventListener('resize', TS.onResize);
+  if (!silent) { c.ids.forEach(markTour); toast('Rondleiding gestopt. Je vindt hem terug onder het vraagteken rechtsboven.'); }
+}
+
+function openNotif(x) { if (!x) return; if (x.run) return startTour(x.run); if (x.open) eventDetail(x.open.ev, x.open.date); else if (x.page) go(x.page); }
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.pop') && !e.target.closest('[data-act=bell]') && !e.target.closest('#q')) closePops();
@@ -2667,7 +2924,7 @@ async function start(id) {
   if (ME.active === false && isGuest(ME)) return pendingView();
   if (ME.active === false) { await store.logout(); return loginView('Dit account is gedeactiveerd.'); }
   renderShell(); render();
-  if (ME.must_change_pw) pwSheet(true);
+  if (ME.must_change_pw) pwSheet(true); else setTimeout(tourCheck, 400);
 }
 async function boot() {
   try {
