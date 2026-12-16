@@ -912,6 +912,9 @@ function occList(from, to, filter) {
    ============================================================ */
 const reactionsOf = c => DB.concept_reactions.filter(r => r.concept_id === c.id);
 const signupsOf = c => DB.concept_signups.filter(s => s.concept_id === c.id);
+// een aanmelding telt bij een rollen-concept alleen als die aan een bestaande rol hangt
+const validSignup = (c, s) => c.cast_mode !== 'rollen' || (c.cast_roles || []).some(r => r.id === s.role_id);
+const iJoined = c => signupsOf(c).some(s => s.user_id === ME.id && validSignup(c, s));
 const conceptNeed = c => {
   if (DB.prikkers.some(p => p.concept_id === c.id && p.status !== 'geannuleerd')) { const n = new Set(DB.prikker_deelnemers.filter(d => DB.prikkers.some(p => p.id === d.prikker_id && p.concept_id === c.id && p.status !== 'geannuleerd')).map(d => d.user_id)).size; return { open: 0, text: `${n} mensen via de draaiplanning`, pct: 1 }; }
   const s = signupsOf(c);
@@ -977,7 +980,7 @@ function notifications() {
   const f = figurantStats();
   if (f.low(ME.id)) out.push({ key: 'balans', page: 'figuranten', icon: ICON.extra, c: 'var(--amber)', t: 'Je bent minder vaak figurant geweest', s: `${f.counts[ME.id]}× tegenover gemiddeld ${f.avg.toFixed(1).replace('.', ',')}×. Het wordt gewaardeerd als dat in balans blijft.` });
   DB.concepts.filter(c => c.status === 'definitief').forEach(c => {
-    const mine = signupsOf(c).some(s => s.user_id === ME.id);
+    const mine = iJoined(c);
     if (conceptNeed(c).open > 0 && !mine) out.push({ key: 'fig-' + c.id, page: 'concepten/' + c.id, icon: ICON.extra, c: 'var(--red)', t: `Figuranten gezocht: ${c.title}`, s: conceptNeed(c).text });
     if (!reactionsOf(c).some(r => r.user_id === ME.id) && !(c.authors || []).includes(ME.id)) out.push({ key: 'rc-' + c.id, page: 'concepten/' + c.id, icon: ICON.idea, t: `Wat vind je van “${c.title}”?`, s: 'Nieuw concept, laat je reactie achter' });
   });
@@ -1174,7 +1177,7 @@ VIEWS.overzicht = (_, n) => {
         <section><div class="group-h"><h3>Komende 7 dagen</h3><a href="#/agenda">Agenda openen</a></div>
         <div class="group">${up.length ? up.slice(0, 8).map(evRow).join('') : `<div class="li empty">Niets gepland deze week.</div>`}</div></section>
         <section><div class="group-h"><h3>Figuranten gezocht</h3><a href="#/figuranten">Alle concepten</a></div>
-        <div class="group">${fig.length ? fig.map(c => { const nd = conceptNeed(c); const mine = signupsOf(c).some(s => s.user_id === ME.id); return `<a class="li" href="#/concepten/${c.id}">${tag(c.label)}<span class="main-t"><b>${esc(c.title)}</b><small>${nd.text}${c.shoot_date ? ' · draaidag ' + fmtDay(c.shoot_date) : ''}</small></span><span class="val">${mine ? 'Je doet mee' : `<span class="badge">+${nd.open}</span>`}</span>${ICON.chev}</a>`; }).join('') : `<div class="li empty">Alle rollen zijn bezet.</div>`}</div></section>
+        <div class="group">${fig.length ? fig.map(c => { const nd = conceptNeed(c); const mine = iJoined(c); return `<a class="li" href="#/concepten/${c.id}">${tag(c.label)}<span class="main-t"><b>${esc(c.title)}</b><small>${nd.text}${c.shoot_date ? ' · draaidag ' + fmtDay(c.shoot_date) : ''}</small></span><span class="val">${mine ? 'Je doet mee' : `<span class="badge">+${nd.open}</span>`}</span>${ICON.chev}</a>`; }).join('') : `<div class="li empty">Alle rollen zijn bezet.</div>`}</div></section>
         <section><div class="group-h"><h3>Evenementen</h3><a href="#/evenementen">Alle evenementen</a></div>
         <div class="group">${upE.length ? upE.map(e => { const nd = evtNeed(e), mine = helpersOf(e).some(h => h.user_id === ME.id); return `<a class="li" href="#/evenementen/${e.id}">${dblock(e.date)}<span class="main-t"><b>${esc(e.title)}</b><small>${esc(e.location || '')}${e.time_start ? ' · ' + e.time_start : ''}</small></span><span class="val">${tag(e.label)}${mine ? 'Je helpt mee' : nd.open > 0 ? `<span class="badge" title="${nd.text}">+${nd.open}</span>` : ''}</span>${ICON.chev}</a>`; }).join('') : `<div class="li empty">Geen evenementen gepland.</div>`}</div></section>
       </div>
@@ -1393,7 +1396,7 @@ function conceptList() {
   if (UI.cLabel) list = list.filter(c => c.label === UI.cLabel);
   list.sort((a, b) => (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at));
   const row = c => {
-    const rx = reactionsOf(c), nd = conceptNeed(c), mine = signupsOf(c).some(s => s.user_id === ME.id), st = statusInfo[c.status];
+    const rx = reactionsOf(c), nd = conceptNeed(c), mine = iJoined(c), st = statusInfo[c.status];
     const cnt = v => rx.filter(r => r.value === v).length;
     return `<a class="li" href="#/concepten/${c.id}">${tag(c.label) || '<span class="tag light" style="--c:transparent;--t:var(--text3)">Geen label</span>'}<span class="main-t"><b>${esc(c.title)}</b><small>${esc(c.pitch || 'Nog geen omschrijving')}</small></span>
       <span class="val"><span class="status" style="--c:${st.c}">${st.name}</span>${c.status !== 'schets' ? `<span title="Goed, goed maar, niet goed">${cnt('goed')} · ${cnt('maar')} · ${cnt('niet')}</span>` : ''}${c.status === 'definitief' ? (mine ? '<span>Je doet mee</span>' : nd.open ? `<span class="badge" title="${nd.text}">+${nd.open}</span>` : '') : ''}<span class="avs">${(c.authors || []).slice(0, 3).map(a => av(a, 'sm')).join('')}</span></span>${ICON.chev}</a>`;
@@ -1409,11 +1412,11 @@ function conceptList() {
 function conceptDetail(id) {
   const c = DB.concepts.find(x => x.id === id);
   if (!c || !can.seeConcept(c)) return { title: 'Concept', html: `<div class="empty-state"><b>Dit concept bestaat niet (meer)</b><p>Misschien is het verwijderd of nog een schets.</p><a class="btn" href="#/concepten">Naar concepten</a></div>` };
-  const st = statusInfo[c.status], rx = reactionsOf(c), su = signupsOf(c), nd = conceptNeed(c), mine = su.find(s => s.user_id === ME.id), myR = rx.find(r => r.user_id === ME.id);
+  const st = statusInfo[c.status], rx = reactionsOf(c), su = signupsOf(c), nd = conceptNeed(c), mine = su.find(s => s.user_id === ME.id && validSignup(c, s)), stray = su.find(s => s.user_id === ME.id && !validSignup(c, s)), myR = rx.find(r => r.user_id === ME.id);
   const edit = can.editConcept(c), open = c.status === 'definitief';
   const cnt = v => rx.filter(r => r.value === v).length;
   const castHtml = c.cast_mode === 'rollen'
-    ? (c.cast_roles || []).map(r => { const s = su.find(x => x.role_id === r.id); return `<div class="role-row">${s ? av(s.user_id) : `<span class="av" style="background:var(--press);color:var(--text3)">?</span>`}<span class="main-t"><b>${esc(r.name)}</b><small>${s ? esc(nameOf(s.user_id)) : 'Nog vrij'}${r.note ? ' · ' + esc(r.note) : ''}</small></span>${open ? (s ? (s.user_id === ME.id ? `<button class="btn sm" data-act="unsign" data-id="${c.id}">Afmelden</button>` : '') : (!mine ? `<button class="btn sm primary" data-act="sign" data-id="${c.id}" data-role="${r.id}">Deze rol vervullen</button>` : '')) : ''}</div>`; }).join('') || '<p style="margin:0;color:var(--text2)">Nog geen rollen beschreven.</p>'
+    ? (stray && open ? `<p style="margin:0 0 8px;color:var(--amber)">Je bent aangemeld zonder rol. Kies hieronder een rol.</p>` : '') + (c.cast_roles || []).map(r => { const s = su.find(x => x.role_id === r.id); return `<div class="role-row">${s ? av(s.user_id) : `<span class="av" style="background:var(--press);color:var(--text3)">?</span>`}<span class="main-t"><b>${esc(r.name)}</b><small>${s ? esc(nameOf(s.user_id)) : 'Nog vrij'}${r.note ? ' · ' + esc(r.note) : ''}</small></span>${open ? (s ? (s.user_id === ME.id ? `<button class="btn sm" data-act="unsign" data-id="${c.id}">Afmelden</button>` : '') : (!mine ? `<button class="btn sm primary" data-act="sign" data-id="${c.id}" data-role="${r.id}">Deze rol vervullen</button>` : '')) : ''}</div>`; }).join('') || '<p style="margin:0;color:var(--text2)">Nog geen rollen beschreven.</p>'
     : `<div class="progress" style="--c:${nd.open ? 'var(--amber)' : 'var(--green)'};margin-bottom:12px"><i style="width:${nd.pct * 100}%"></i></div>
        <p style="margin:0 0 12px;color:var(--text2)">${nd.text}${c.min_people ? `. Minimaal ${c.min_people}${c.max_people ? `, maximaal ${c.max_people}` : ''}.` : ''}</p>
        <div class="rsvp-list" style="margin-bottom:12px">${su.map(s => `<span class="p">${av(s.user_id, 'sm')}${esc(nameOf(s.user_id))}</span>`).join('')}</div>
@@ -1518,7 +1521,7 @@ VIEWS.figuranten = () => {
     html: `${ph('Figuranten', 'Iedereen kan figurant zijn. We houden het graag in balans, zodat niet steeds dezelfde mensen in beeld staan.')}
     ${f.low(ME.id) ? `<div class="notice" style="--c:var(--amber)"><div><b>Jij zit onder het gemiddelde</b><p>Je was ${f.counts[ME.id]}× figurant, het crewgemiddelde is ${f.avg.toFixed(1).replace('.', ',')}×. Kijk hieronder of er iets bij zit.</p></div></div>` : ''}
     <div class="grid"><section class="c7"><div class="group-h"><h3>Gezocht</h3></div><div class="group">
-      ${open.length ? open.map(c => { const nd = conceptNeed(c), mine = signupsOf(c).some(s => s.user_id === ME.id); return `<a class="li" href="#/concepten/${c.id}">${tag(c.label)}<span class="main-t"><b>${esc(c.title)}</b><small>${nd.text}${c.shoot_date ? ' · ' + fmtDay(c.shoot_date) : ''}</small></span><span class="val">${mine ? '<span class="status" style="--c:var(--green)">Je doet mee</span>' : nd.open ? `<span class="badge">+${nd.open}</span>` : nd.full ? 'Vol' : 'Plek vrij'}</span>${ICON.chev}</a>`; }).join('') : `<div class="li empty">Er zijn nu geen definitieve concepten.</div>`}
+      ${open.length ? open.map(c => { const nd = conceptNeed(c), mine = iJoined(c); return `<a class="li" href="#/concepten/${c.id}">${tag(c.label)}<span class="main-t"><b>${esc(c.title)}</b><small>${nd.text}${c.shoot_date ? ' · ' + fmtDay(c.shoot_date) : ''}</small></span><span class="val">${mine ? '<span class="status" style="--c:var(--green)">Je doet mee</span>' : nd.open ? `<span class="badge">+${nd.open}</span>` : nd.full ? 'Vol' : 'Plek vrij'}</span>${ICON.chev}</a>`; }).join('') : `<div class="li empty">Er zijn nu geen definitieve concepten.</div>`}
     </div></section>
     <section class="c5"><div class="group-h"><h3>Balans in de crew</h3></div><div class="group" style="padding:10px 0 0">
       ${ms.slice().sort((a, b) => f.counts[b.id] - f.counts[a.id]).map(m => `<div class="bal${m.id === ME.id ? ' me' : ''}${f.low(m.id) ? ' low' : ''}"><span>${esc(m.name)}${m.id === ME.id ? ' (jij)' : ''}</span><div class="track" role="img" aria-label="${esc(m.name)}: ${f.counts[m.id]} keer"><i style="width:${f.counts[m.id] / max * 100}%"></i><span class="avg" style="left:${f.avg / max * 100}%"></span></div><b>${f.counts[m.id]}</b></div>`).join('')}
