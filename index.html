@@ -646,6 +646,11 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 .pick-people{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto}
 .cal-btns{display:grid;gap:var(--s2);margin-bottom:var(--s3)}
 .cal-btns .btn{justify-content:flex-start;height:44px}
+.benefits{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.benefits li{display:grid;gap:2px;padding-left:22px;position:relative}
+.benefits li::before{content:"";position:absolute;left:4px;top:7px;width:8px;height:8px;border-radius:50%;background:#d62828}
+.benefits b{font-weight:600}
+.benefits span{color:var(--text2);font-size:13px;line-height:1.45}
 
 </style>
 </head>
@@ -857,7 +862,7 @@ function demoStore() {
       const ids = b.audience === 'iedereen' ? act.map(p => p.id) : b.audience === 'crew' ? act.filter(p => !g(p)).map(p => p.id) : b.audience === 'gasten' ? act.filter(g).map(p => p.id) : b.audience === 'groepje' ? mem.prikker_deelnemers.filter(d => d.prikker_id === b.prikker_id && d.user_id !== ME.id).map(d => d.user_id) : b.user_ids;
       const label = { iedereen: 'Iedereen', crew: 'De crew', gasten: 'Alle gasten', groepje: 'Groepje ' + (mem.prikkers.find(p => p.id === b.prikker_id)?.title || ''), personen: ids.length + ' personen' }[b.audience];
       const m = { id: uid(), title: b.title || null, body: b.body, audience: b.audience, audience_label: label, created_by: ME.id, created_at: nowIso() }; mem.berichten.push(m);
-      ids.forEach(u => mem.bericht_ontvangers.push({ id: uid(), bericht_id: m.id, user_id: u, read_at: null })); save(); sync(); return { ok: true, recipients: ids.length };
+      ids.forEach(u => mem.bericht_ontvangers.push({ id: uid(), bericht_id: m.id, user_id: u, read_at: null })); mem.bericht_ontvangers.push({ id: uid(), bericht_id: m.id, user_id: ME.id, read_at: nowIso() }); save(); sync(); return { ok: true, recipients: ids.length };
     },
     async uploadFile(f) { if (f.size > 1.5 * 1024 * 1024) throw new Error('In de demo kunnen alleen bestanden tot 1,5 MB.'); const path = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }); return { path }; },
     async fileUrl(path) { return path; },
@@ -1247,6 +1252,7 @@ const evtSelect = (cur, name = 'evenement_id') => `<select name="${name}">${opt(
 function notifications() {
   const out = []; if (!ME) return out;
   out.push(...tourNotifs());
+  if (needsInstall()) out.push({ key: 'tip-install', run: null, install: true, icon: ICON.post, c: '#d62828', t: 'Zet VY Crew op je beginscherm', s: 'Sneller in de omgeving en nette meldingen op je telefoon' });
   unreadMsgs().forEach(x => out.push({ key: 'msg-' + x.b.id, page: 'berichten', icon: ICON.bell, c: isLeiding(x.b.created_by) ? '#d62828' : undefined, t: x.b.title || `Bericht van ${nameOf(x.b.created_by)}`, s: x.b.body.length > 80 ? x.b.body.slice(0, 80) + '…' : x.b.body }));
   if (can.stats()) DB.ideas.filter(i => (i.status || 'nieuw') === 'nieuw').forEach(i => out.push({ key: 'idea-' + i.id, page: 'ideeen', icon: ICON.idea, c: '#d4a800', t: `Nieuw idee van ${nameOf(i.created_by)}`, s: i.text.length > 80 ? i.text.slice(0, 80) + '…' : i.text }));
   DB.prikkers.filter(p => p.status === 'open' && DB.prikker_deelnemers.some(d => d.prikker_id === p.id && d.user_id === ME.id)).forEach(p => { const m = missingVotes('prikker', p.id, ME.id); if (m) out.push({ key: 'pk-' + p.id, page: 'planning/' + p.id, icon: ICON.film, c: 'var(--red)', t: `Wanneer kun je? ${p.title}`, s: `Nog ${m} ${m === 1 ? 'datum' : 'datums'} invullen` }); });
@@ -2917,7 +2923,7 @@ const myInbox = () => DB.bericht_ontvangers.filter(r => r.user_id === ME.id).map
 const unreadMsgs = () => myInbox().filter(x => !x.r.read_at);
 async function markRead() { for (const x of unreadMsgs()) { try { await store.update('bericht_ontvangers', x.r.id, { read_at: nowIso() }); } catch (e) { } } }
 VIEWS.berichten = () => {
-  const inbox = myInbox(), sent = DB.berichten.filter(b => b.created_by === ME.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const inbox = myInbox().filter(x => x.b.created_by !== ME.id), sent = DB.berichten.filter(b => b.created_by === ME.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const card = (b, unread, outgoing) => { const lead = isLeiding(b.created_by); const n = DB.bericht_ontvangers.filter(r => r.bericht_id === b.id); return `<article class="bericht${unread ? ' unread' : ''}${lead ? ' lead' : ''}"><div class="b-h">${av(b.created_by, 'sm')}<div class="main-t"><b>${esc(b.title || 'Bericht van ' + (person(b.created_by)?.name || '').split(' ')[0])}</b><small>${esc(nameOf(b.created_by))}${lead ? ' · Leiding' : ''} · ${ago(b.created_at)} · aan ${esc(b.audience_label || '')}</small></div>${unread ? '<span class="new-dot" aria-label="nieuw"></span>' : ''}</div><p>${esc(b.body)}</p>
     <div class="b-f">${outgoing ? `<small>${n.filter(r => r.read_at).length} van ${n.length} gelezen</small>` : waBtn(b.created_by, `Hoi ${(person(b.created_by)?.name || '').split(' ')[0]}, over je bericht${b.title ? ' “' + b.title + '”' : ''}: `, 'Vraag? App ' + (person(b.created_by)?.name || '').split(' ')[0])}</div></article>`; };
   return { title: 'Berichten', action: can.broadcast() ? `<button class="btn primary" data-act="newmsg">${ICON.bell}Bericht sturen</button>` : '',
@@ -2955,7 +2961,8 @@ const isMobile = () => platform() !== 'desktop';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA.evt = e; if (ME) render(); });
-addEventListener('appinstalled', () => { PWA.evt = null; toast('VY Crew staat op je beginscherm'); });
+if (isStandalone()) lsSet('vy-installed', '1');
+addEventListener('appinstalled', () => { lsSet('vy-installed', '1'); PWA.evt = null; toast('VY Crew staat op je beginscherm'); });
 if (!DEMO && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(r => { PWA.reg = r; }).catch(e => console.warn('sw', e));
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.vyNav) location.href = e.data.vyNav; });
@@ -2963,6 +2970,18 @@ if (!DEMO && 'serviceWorker' in navigator && location.protocol === 'https:') {
 const ICON_SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const ICON_PLUSBOX = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 const ICON_DOTS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+const needsInstall = () => !!ME && isMobile() && !isStandalone() && !lsGet('vy-installed');
+// eenmalige uitnodiging (daarna hooguit om de 3 dagen) om de app op het beginscherm te zetten
+function installNudge() {
+  if (!needsInstall() || document.querySelector('dialog[open]') || TS.cur) return false;
+  const last = Number(lsGet('vy-nudge') || 0); if (Date.now() - last < 3 * 864e5) return false;
+  lsSet('vy-nudge', String(Date.now()));
+  sheet({ title: 'Zet VY Crew op je beginscherm', submit: 'Laat zien hoe', cancel: 'Later',
+    body: `<div class="app-hero"><img src="apple-touch-icon.png" alt="" width="72" height="72"><div><b>VY Crew als app</b><small>Eén tik vanaf je beginscherm en je zit erin.</small></div></div>
+      <ul class="benefits"><li><b>Snel erin</b><span>Geen adresbalk of inloggen opzoeken; je opent hem als elke andere app.</span></li><li><b>Nette meldingen</b><span>Een seintje als je datums moet prikken, mag stemmen of er een bericht is.${platform() === 'ios' ? ' Op de iPhone kan dat alleen zo.' : ''}</span></li><li><b>Je eigen icoontje</b><span>Altijd binnen handbereik, tussen je andere apps.</span></li></ul>`,
+    onSubmit: async () => { setTimeout(installSheet, 60); } });
+  return true;
+}
 function installSheet() {
   const pf = platform();
   const steps = pf === 'ios' ? [
@@ -3006,8 +3025,8 @@ async function calSheet() {
 
 // ---------- push ----------
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const PUSH_PREFS = [['berichten', 'Berichten van de leiding', 'Rondgestuurde berichten'], ['chat', 'Groepschat', 'Nieuwe berichten in je groepje, hooguit één per 10 minuten'], ['planning', 'Draaidagen', 'Datums prikken en vastgelegde draaidagen'], ['vergadering', 'Vergaderingen', 'Beschikbaarheid doorgeven en vastgelegde vergaderingen'], ['concept', 'Nieuwe concepten', 'Als een concept definitief wordt'], ['content', 'Content', 'Stemmen op tekst en ontwerp'], ['ontwerp', 'Ontwerp nodig', 'Voor vormgevers en de maker'], ['evenement', 'Evenementen', 'Nieuw gepland evenement'], ['herinnering', 'Dagelijkse herinnering', 'Om 18:30, alleen als er iets op je wacht'], ['functie', 'Nieuwe functie', 'Als je er een functie bij krijgt']];
-const prefOn = k => (ME.push_prefs || {})[k] !== false;
+const PUSH_PREFS = [['zelf', 'Ook je eigen acties', 'Krijg zelf ook de melding van wat jij verstuurt of plant, zodat je ziet hoe het eruitziet'], ['berichten', 'Berichten van de leiding', 'Rondgestuurde berichten'], ['chat', 'Groepschat', 'Nieuwe berichten in je groepje, hooguit één per 10 minuten'], ['planning', 'Draaidagen', 'Datums prikken en vastgelegde draaidagen'], ['vergadering', 'Vergaderingen', 'Beschikbaarheid doorgeven en vastgelegde vergaderingen'], ['concept', 'Nieuwe concepten', 'Als een concept definitief wordt'], ['content', 'Content', 'Stemmen op tekst en ontwerp'], ['ontwerp', 'Ontwerp nodig', 'Voor vormgevers en de maker'], ['evenement', 'Evenementen', 'Nieuw gepland evenement'], ['herinnering', 'Dagelijkse herinnering', 'Om 18:30, alleen als er iets op je wacht'], ['functie', 'Nieuwe functie', 'Als je er een functie bij krijgt']];
+const prefOn = k => k === 'zelf' ? (ME.push_prefs || {}).zelf === true : (ME.push_prefs || {})[k] !== false;
 async function pushState() {
   if (DEMO) return 'demo';
   if (!pushSupported()) return platform() === 'ios' && !isStandalone() ? 'install' : 'unsupported';
@@ -3049,13 +3068,13 @@ function accountAppHtml() {
   return `<div class="group-h"><h3>Meldingen</h3><span id="pushState"></span></div><div class="group">
     <button class="li with-icon" id="pushBtn" data-act="pushon"><span class="ico">${ICON.bell}</span><span class="main-t"><b>Meldingen aanzetten</b><small>Krijg een seintje als er iets op je wacht.</small></span>${ICON.chev}</button>
     <button class="li with-icon" id="pushTest" data-act="pushtest" hidden><span class="ico">${ICON.bell}</span><span class="main-t"><b>Stuur een testmelding</b></span></button>
-    ${PUSH_PREFS.filter(([k]) => isGuest(ME) ? ['berichten', 'chat', 'planning', 'herinnering'].includes(k) : k !== 'ontwerp' || has('vormgever') || can.content()).map(([k, n, d]) => `<label class="li switch-row"><span class="main-t"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="toggle" data-act="pushpref" data-k="${k}"${prefOn(k) ? ' checked' : ''}></label>`).join('')}
+    ${PUSH_PREFS.filter(([k]) => isGuest(ME) ? ['berichten', 'chat', 'planning', 'herinnering'].includes(k) : k === 'zelf' ? can.broadcast() || can.productie() || can.beheer() : true) .filter(([k]) => isGuest(ME) ? true : k !== 'ontwerp' || has('vormgever') || can.content()).map(([k, n, d]) => `<label class="li switch-row"><span class="main-t"><b>${n}</b><small>${d}</small></span><input type="checkbox" class="toggle" data-act="pushpref" data-k="${k}"${prefOn(k) ? ' checked' : ''}></label>`).join('')}
   </div>
   <div class="group-h"><h3>App</h3></div><div class="group"><button class="li with-icon" data-act="calsub"><span class="ico">${ICON.cal}</span><span class="main-t"><b>Agenda op je telefoon</b><small>Zet de crewagenda in Apple of Google Agenda</small></span>${ICON.chev}</button><button class="li with-icon" data-act="install"><span class="ico app-ico"><img src="icon-192.png" alt="" width="22" height="22"></span><span class="main-t"><b>VY Crew op je beginscherm</b><small>${isStandalone() ? 'Je gebruikt de app al vanaf je beginscherm.' : 'Zo open je de crew-omgeving als een gewone app.'}</small></span>${ICON.chev}</button></div>`;
 }
 // zachte tips op het overzicht (eenmalig weg te klikken)
 function appTipsHtml() {
-  if (isMobile() && !isStandalone() && !lsGet('vy-tip-install')) return `<div class="tip"><img src="icon-192.png" alt="" width="40" height="40"><div><b>Zet VY Crew op je beginscherm</b><small>Dan open je hem als app en krijg je meldingen.</small></div><button class="btn sm" data-act="install">Hoe?</button><button class="icon-btn sm" data-act="tipclose" data-k="vy-tip-install" aria-label="Sluiten">${ICON.x}</button></div>`;
+  if (isMobile() && !isStandalone() && !lsGet('vy-tip-install')) return `<div class="tip"><img src="icon-192.png" alt="" width="40" height="40"><div><b>Zet VY Crew op je beginscherm</b><small>Sneller erin en nette meldingen op je telefoon.</small></div><button class="btn sm primary" data-act="install">Hoe?</button><button class="icon-btn sm" data-act="tipclose" data-k="vy-tip-install" aria-label="Sluiten">${ICON.x}</button></div>`;
   if (!DEMO && pushSupported() && Notification.permission === 'default' && (isStandalone() || !isMobile()) && !lsGet('vy-tip-push')) return `<div class="tip"><span class="tip-i">${ICON.bell}</span><div><b>Zet meldingen aan</b><small>Krijg een seintje als je datums moet prikken of mag stemmen.</small></div><button class="btn sm primary" data-act="pushon">Aanzetten</button><button class="icon-btn sm" data-act="tipclose" data-k="vy-tip-push" aria-label="Sluiten">${ICON.x}</button></div>`;
   return '';
 }
@@ -3206,7 +3225,7 @@ function tourCheck() {
       onSubmit: async () => { await ackRoles(); setTimeout(() => startTour('basis'), 50); } });
     return;
   }
-  const nr = newRoles().filter(r => !TS.session['r-' + r]); if (!nr.length) return;
+  const nr = newRoles().filter(r => !TS.session['r-' + r]); if (!nr.length) { if (!TS.session.nudge) { TS.session.nudge = 1; setTimeout(installNudge, 1500); } return; }
   nr.forEach(r => TS.session['r-' + r] = 1);
   const names = nr.map(r => FUNCS.find(f => f.id === r)?.name || TOURS[roleTour(r)].name);
   sheet({ title: 'Je hebt er een functie bij!', submit: nr.length > 1 ? 'Laat zien' : 'Laat zien', cancel: 'Later',
@@ -3296,6 +3315,8 @@ function endTour(silent) {
 // Nieuwste bovenaan. 'only' = alleen zichtbaar voor Stacik (hoofdbeheer). 'page' = krijgt een subtiel 'nieuw'-bolletje in het menu.
 const CHANGELOG = [
   { v: '1.9', date: '2026-12-16', title: 'Agenda op je telefoon', items: [
+    { t: 'Zet VY Crew op je beginscherm', d: 'Op je telefoon krijg je een uitnodiging om de app op je beginscherm te zetten: sneller erin en nette meldingen.' },
+    { t: 'Je eigen berichten ook ontvangen', d: 'Stuur je een bericht rond, dan krijg je het zelf ook als melding, zodat je ziet hoe het overkomt. Bij Account › Meldingen kun je ook je eigen acties laten melden.', only: true },
     { t: 'Crewagenda in je eigen agenda', d: 'Abonneer je op de agenda in Apple Agenda of Google Agenda. Draaidagen, uploads, vergaderingen en evenementen komen er vanzelf in, ook als er iets verandert. Je vindt het bij Account › App.', page: 'account' }
   ] },
   { v: '1.8', date: '2026-12-16', title: 'Berichten en groepschat', items: [
@@ -3395,7 +3416,7 @@ VIEWS.ideeen = () => {
       : `<div class="empty-state"><b>Nog geen ideeën</b><p>Zodra iemand een idee indient, zie je het hier met een geel bolletje.</p></div>`}</div>` };
 };
 
-function openNotif(x) { if (!x) return; if (x.run) return startTour(x.run); if (x.open) eventDetail(x.open.ev, x.open.date); else if (x.page) go(x.page); }
+function openNotif(x) { if (!x) return; if (x.install) return installSheet(); if (x.run) return startTour(x.run); if (x.open) eventDetail(x.open.ev, x.open.date); else if (x.page) go(x.page); }
 
 document.addEventListener('click', e => {
   if (!e.target.closest('.pop') && !e.target.closest('[data-act=bell]') && !e.target.closest('#q')) closePops();
