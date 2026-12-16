@@ -455,6 +455,42 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 @media (max-width:760px){.poll tbody th,.poll tfoot th{min-width:104px}.poll thead th{min-width:64px}.opt-edit{grid-template-columns:1fr 1fr auto}.opt-edit input[type=date]{grid-column:1/-1}.fixed-card .seg{width:100%}}
 .app [hidden],.login [hidden],dialog [hidden]{display:none}
 
+/* ---------- content en ontwerpen ---------- */
+.ctype{display:inline-flex;align-items:center;height:20px;padding:0 var(--s2);border-radius:99px;background:var(--press);color:var(--text2);font-size:11px;font-weight:600;letter-spacing:.02em}
+.seg .cnt{color:var(--text3);font-variant-numeric:tabular-nums;margin-left:2px}
+.stepper{display:flex;gap:2px;list-style:none;margin:var(--s4) 0 0;padding:0;max-width:640px}
+.stepper li{flex:1;min-width:0;position:relative;padding-top:10px;font-size:11px;color:var(--text3);font-weight:500}
+.stepper li::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:2px;background:var(--press)}
+.stepper li.done{color:var(--text2)}
+.stepper li.done::before{background:var(--green)}
+.stepper li.now{color:var(--text)}
+.stepper li.now::before{background:var(--accent)}
+.stepper span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.designs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--s3)}
+.design{margin:0;display:flex;flex-direction:column;gap:var(--s1)}
+.design .ph{display:grid;place-items:center;aspect-ratio:4/5;border-radius:var(--r-s);background:var(--raised);box-shadow:var(--sh1);overflow:hidden;color:var(--text3)}
+.design .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.design .ph:hover{box-shadow:var(--sh2)}
+.design figcaption{display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 2px;font-size:11px;color:var(--text2);font-variant-numeric:tabular-nums}
+.icon-btn.sm{width:24px;height:24px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--sep-strong);border-top-color:var(--text2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.slide.video{color:var(--text2);font-style:italic}
+.bm-host{display:none}
+.design-mode .content{flex:0 0 auto;overflow:visible}
+.design-mode .content .page{max-width:none;padding:var(--s3) var(--s4) 0}
+.design-mode .bm-host{display:block;flex:1;min-height:0;padding:0 var(--s4) var(--s4)}
+.bm-frame{display:block;width:100%;height:100%;border:0;border-radius:var(--r-m);background:#111113;box-shadow:var(--sh1)}
+.job{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;background:var(--surface);border-radius:var(--r-m);box-shadow:var(--sh1);padding:var(--s2) var(--s3);margin-bottom:var(--s3)}
+.job .main-t{display:flex;flex-direction:column;min-width:0}
+.job .main-t small{color:var(--text2);font-size:11px}
+.job .main-t b{display:flex;align-items:center;gap:var(--s2);font-weight:600}
+.job-i{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-s);background:color-mix(in srgb,#4cb8f5 18%,transparent);color:#2a8fd0}
+.job-t{font-size:12px;color:var(--text2)}
+.job.free .main-t small{max-width:70ch}
+@media (max-width:760px){.design-mode .bm-host{padding:0 var(--s2) var(--s2)}.job-t{display:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
 </style>
 </head>
 <body>
@@ -522,6 +558,8 @@ const ICON = {
   repeat: I('<path d="M17 3l3 3-3 3"/><path d="M4 12V9.5A3.5 3.5 0 0 1 7.5 6H20"/><path d="M7 21l-3-3 3-3"/><path d="M20 12v2.5a3.5 3.5 0 0 1-3.5 3.5H4"/>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+  download: I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>'),
+  brush: I('<path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/>'),
   user: I('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.7-3.6 3.5-5.5 7-5.5s6.3 1.9 7 5.5"/>'),
   film: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3 9.5h5M16 9.5h5M3 14.5h5M16 14.5h5"/>'),
   upload: I('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>'),
@@ -534,7 +572,7 @@ const ICON = {
   star: I('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
   trash: I('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'),
 };
-const typeIcon = t => ({ draaidag: ICON.film, upload: ICON.upload, vergadering: ICON.meet, evenement: ICON.star, optie: ICON.vote })[t] || ICON.cal;
+const typeIcon = t => ({ draaidag: ICON.film, upload: ICON.upload, vergadering: ICON.meet, evenement: ICON.star, optie: ICON.vote, post: ICON.post })[t] || ICON.cal;
 
 /* ---------- instellingen ---------- */
 const DEFAULTS = {
@@ -542,12 +580,13 @@ const DEFAULTS = {
     { id: 'victorizza', name: 'Victorizza', color: '#d62828' }, { id: 'clips', name: 'Clips', color: '#000000' },
     { id: 'run', name: 'Run', color: '#a4d832' }, { id: 'faces', name: 'Faces', color: '#f2c94c' },
     { id: 'podcast', name: 'Podcast', color: '#398c7b' }, { id: 'events', name: 'Events', color: '#f5a623' },
-    { id: 'algemeen', name: 'Algemeen', color: '#ffffff' }],
+    { id: 'algemeen', name: 'Algemeen', color: '#ffffff' },
+    { id: 'inzicht', name: 'Inzicht', color: '#4cb8f5' }, { id: 'uitdepreek', name: 'Uit de preek', color: '#7b5cff' }, { id: 'fun', name: 'Fun', color: '#ff5da2' }],
   eventTypes: [
     { id: 'draaidag', name: 'Draaidag', color: '#d62828', rsvp: true }, { id: 'upload', name: 'Upload', color: '#398c7b', rsvp: false },
     { id: 'vergadering', name: 'Vergadering', color: '#5d5d66', rsvp: true }, { id: 'overig', name: 'Overig', color: '#a3a3ab', rsvp: false },
-    { id: 'evenement', name: 'Evenement', color: '#f5a623', rsvp: false, system: true }, { id: 'optie', name: 'Optie (datumprikker)', color: '#8a8a93', rsvp: false, system: true }],
-  figurantDrempel: 0.7, akkoordNodig: 3, gastCode: 'demo1234',
+    { id: 'evenement', name: 'Evenement', color: '#f5a623', rsvp: false, system: true }, { id: 'optie', name: 'Optie (datumprikker)', color: '#8a8a93', rsvp: false, system: true }, { id: 'post', name: 'Content online', color: '#4cb8f5', rsvp: false, system: true }],
+  figurantDrempel: 0.7, akkoordNodig: 3, ontwerpNodig: 3, gastCode: 'demo1234',
   kasCategorieen: ['Bijdrage', 'Opbrengst', 'Eten en drinken', 'Materiaal', 'Evenement', 'Overig']
 };
 const S = k => { const r = DB.settings.find(x => x.key === k); let v = r ? r.value : undefined; if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) {} } return v ?? DEFAULTS[k]; };
@@ -580,6 +619,8 @@ const can = {
   seeConcept: c => c.status !== 'schets' || can.concept() || (c.authors || []).includes(ME.id) || c.created_by === ME.id,
   editConcept: c => c.created_by === ME.id || (c.authors || []).includes(ME.id) || can.beheer() || (c.status === 'schets' && has('concept')),
   editPost: p => p.created_by === ME.id || can.beheer(),
+  content: () => has('uitleg') || has('concept') || has('vormgever') || can.beheer(),
+  design: p => p.created_by === ME.id || has('vormgever') || can.beheer() || (p.type === 'reel' && has('concept')),
   evenement: () => has('evenement') || can.beheer(),
   editEvt: e => e.created_by === ME.id || (e.organizers || []).includes(ME.id) || can.evenement(),
   accounts: () => can.beheer(),
@@ -590,7 +631,8 @@ const can = {
 };
 const FUNCS = [
   { id: 'concept', name: 'Conceptdenker', desc: 'Bedenkt concepten, schrijft scripts en bepaalt welke figuranten nodig zijn.' },
-  { id: 'uitleg', name: 'Uitlegpostmaker', desc: 'Maakt voorstellen voor uitlegposts die de crew goedkeurt.' },
+  { id: 'uitleg', name: 'Postmaker', desc: 'Zet posts en videoposts klaar: tekst per slide, die de crew goedkeurt.' },
+  { id: 'vormgever', name: 'Vormgever', desc: 'Maakt ontwerpen in de Brandmaker voor alle content, ook als de maker er zelf niet uitkomt.' },
   { id: 'penning', name: 'Penningmeester', desc: 'Houdt de kas bij: inkomsten, uitgaven en het saldo.' },
   { id: 'evenement', name: 'Evenementenorganisator', desc: 'Plant evenementen: datum, taken, helpers en budget.' },
   { id: 'productie', name: 'Productiemanager', desc: 'Stelt groepjes samen, zet datumprikkers uit, plant vergaderingen, laat gasten toe en vult draaidaginfo in.' },
@@ -602,7 +644,7 @@ const roleNames = p => { const r = p.roles || []; const out = []; if (r.includes
    Opslag: demo (localStorage) of Supabase
    ============================================================ */
 function demoStore() {
-  const KEY = 'vycrew-demo-v3', SES = 'vycrew-demo-session';
+  const KEY = 'vycrew-demo-v4', SES = 'vycrew-demo-session';
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
   let mem = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
@@ -706,8 +748,8 @@ function supaStore() {
       if (data && data.error) throw new Error(data.error);
     },
     async guestCreate(b) { return this.adminCall({ action: 'guestCreate', ...b }); },
-    async uploadFile(f, folder) { const path = `${folder}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`; const { error } = await sb.storage.from('notulen').upload(path, f); if (error) fail(error); return { path }; },
-    async fileUrl(path) { const { data, error } = await sb.storage.from('notulen').createSignedUrl(path, 3600); if (error) fail(error); return data.signedUrl; },
+    async uploadFile(f, folder, bucket = 'notulen') { const path = `${folder}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`; const { error } = await sb.storage.from(bucket).upload(path, f, { contentType: f.type || undefined }); if (error) fail(error); return { path }; },
+    async fileUrl(path, bucket = 'notulen') { const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 3600); if (error) fail(error); return data.signedUrl; },
     async approve(id) { await this.adminCall({ action: 'approve', id }); },
     async adminPassword(id, password, must) { await this.adminCall({ action: 'password', id, password, must }); },
     async adminDelete(id) { await this.adminCall({ action: 'delete', id }); }
@@ -727,7 +769,7 @@ function seedDemo() {
     ['emma', 'Emma', 'Tekst & script', 'Schrijft mee aan onze teksten en scripts.', ['concept', 'uitleg']],
     ['jenthe', 'Jenthe', 'Concept', 'Bedenkt de ideeën achter onze video’s.', ['concept']],
     ['jonathan', 'Jonathan', 'Tekst & inhoud', 'Schrijft mee aan onze teksten en inhoud.', ['uitleg']],
-    ['louisa', 'Louisa', 'Script & edit', 'Schrijft scripts en monteert de video’s.', ['concept']]];
+    ['louisa', 'Louisa', 'Script & edit', 'Schrijft scripts en monteert de video’s.', ['concept', 'vormgever']]];
   const profiles = P.map(([username, name, title, about, roles]) => ({ id: 'u-' + username, username, name, title, about, roles, must_change_pw: false, active: true, created_at: T(-60) }));
   const u = n => 'u-' + n;
   // eerstvolgende dinsdag
@@ -761,14 +803,25 @@ function seedDemo() {
     ['c1', 'manuel', 'goed'], ['c1', 'mirthe', 'maar', 'Mooi idee. Let op dat het einde niet te prekerig wordt.'], ['c1', 'jonathan', 'goed'], ['c1', 'louisa', 'goed'],
     ['c2', 'manuel', 'goed'], ['c2', 'emma', 'goed'], ['c2', 'mirthe', 'niet', 'Vorige promo leek hier erg op. Kunnen we iets nieuws proberen?'],
     ['c4', 'jenthe', 'goed'], ['c4', 'marit', 'maar', 'Liever 20 seconden.']].map(([c, p, v, cm], i) => ({ id: 'r' + i, concept_id: c, user_id: u(p), value: v, comment: cm || '', created_at: T(-5 + i % 4) }));
+  // voorbeeldslides als SVG, zodat de demo ontwerpen kan laten zien
+  const svgSlide = (bg, fg, label, lc, kop, n) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1440"><rect width="1080" height="1440" fill="${bg}"/><text x="80" y="150" font-family="Arial Black,Arial" font-weight="900" font-size="64" fill="${fg}">V!CTOR</text><text x="80" y="220" font-family="Arial Black,Arial" font-weight="900" font-size="64" fill="${fg}">YOUTH</text><rect x="${1000 - label.length * 34}" y="96" width="${label.length * 34 + 40}" height="90" fill="${lc}"/><text x="${1020 - label.length * 34}" y="160" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="48" fill="${bg}">${label.toUpperCase()}</text><text x="80" y="760" font-family="Arial Black,Arial" font-weight="900" font-size="104" fill="${fg}">${kop}</text><text x="80" y="1360" font-family="Arial" font-size="36" fill="${fg}" opacity=".6">${n}</text></svg>`);
+  const sl = (label, lc, koppen) => koppen.map((k, i) => ({ path: svgSlide('#111114', '#ffffff', label, lc, k, `${i + 1} / ${koppen.length}`), name: `slide-${i + 1}.svg` }));
   const posts = [
-    { id: 'p1', title: 'Wat is genade?', label: 'algemeen', state: 'open', created_by: u('mirthe'), created_at: T(-2),
-      body: 'Wat is genade?\n---\nGenade is iets krijgen wat je niet hebt verdiend.\n---\nNiet omdat jij het goed doet, maar omdat God goed is.\n---\nEfeziërs 2:8 — uit genade bent u gered, door het geloof.\n---\nWat betekent dat voor jou vandaag?' },
-    { id: 'p2', title: 'Waarom bidden we?', label: 'clips', state: 'geplaatst', created_by: u('jonathan'), created_at: T(-16), body: 'Waarom bidden we?\n---\nBidden is praten met God, niet een lijstje afwerken.\n---\nJe mag alles zeggen: dank, twijfel, boosheid.' },
-    { id: 'p3', title: 'Wat is de Heilige Geest?', label: 'algemeen', state: 'open', created_by: u('emma'), created_at: T(-5), body: 'Wat is de Heilige Geest?\n---\nDe Geest is God die dichtbij is.\n---\nHij is als wind: je ziet Hem niet, maar je merkt wat Hij doet.' }];
+    { id: 'p1', type: 'post', title: 'Wat is genade?', label: 'inzicht', state: 'open', files: [], created_by: u('mirthe'), created_at: T(-2),
+      body: 'Wat is genade?\n---\nGenade is iets krijgen wat je niet hebt verdiend.\n---\nNiet omdat jij het goed doet, maar omdat God goed is.\n---\nUit genade bent u gered, door het geloof.\nBron: Efeziërs 2:8\n---\nWat betekent dat voor jou vandaag?' },
+    { id: 'p2', type: 'post', title: 'Waarom bidden we?', label: 'inzicht', state: 'geplaatst', publish_date: D(-12), files: sl('Inzicht', '#4cb8f5', ['Waarom bidden we?', 'Praten met God', 'Alles mag']), files_by: u('louisa'), files_at: T(-13), created_by: u('jonathan'), created_at: T(-16), body: 'Waarom bidden we?\n---\nBidden is praten met God, niet een lijstje afwerken.\n---\nJe mag alles zeggen: dank, twijfel, boosheid.' },
+    { id: 'p3', type: 'post', title: 'Wat is de Heilige Geest?', label: 'inzicht', state: 'open', files: [], created_by: u('emma'), created_at: T(-5), body: 'Wat is de Heilige Geest?\n---\nDe Geest is God die dichtbij is.\n---\nHij is als wind: je ziet Hem niet, maar je merkt wat Hij doet.' },
+    { id: 'p4', type: 'videopost', title: 'Vergeven is geen gevoel', label: 'uitdepreek', state: 'open', files: [], created_by: u('jonathan'), created_at: T(-6), note: 'Preek van 7 december, 18:40 tot 19:35. Het stuk over Petrus en zeventig maal zeven.',
+      body: 'Vergeven is een keuze\n---\nJe kiest het, ook als je het nog niet voelt.\n---\nHoe vaak? Zeventig maal zeven.\nBron: Matteüs 18:22' },
+    { id: 'p5', type: 'post', title: 'Hoop is geen wensdenken', label: 'inzicht', state: 'open', files: sl('Inzicht', '#4cb8f5', ['Hoop is geen wensdenken', 'Hoop heeft een anker', 'Hebreeën 6:19']), files_by: u('louisa'), files_at: T(-1), created_by: u('mirthe'), created_at: T(-8), body: 'Hoop is geen wensdenken\n---\nHoop heeft een anker.\n---\nDie hoop hebben we als een anker voor de ziel.\nBron: Hebreeën 6:19' },
+    { id: 'p6', type: 'reel', title: 'Victorizza promo', label: 'victorizza', state: 'open', concept_id: 'c2', reel_ready: true, publish_date: D(4), files: [], created_by: u('stacik'), created_at: T(-3), body: 'Max 30 seconden. Muziek uit de vorige promo niet hergebruiken.' },
+    { id: 'p7', type: 'reel', title: 'Wie lacht het eerst?', label: 'fun', state: 'open', reel_ready: false, files: [], created_by: u('louisa'), created_at: T(-1), body: 'Snelle cuts, eindigen met de outtake van Manuel.' }];
   const post_votes = [['p1', 'manuel', 'akkoord'], ['p1', 'emma', 'akkoord'], ['p2', 'manuel', 'akkoord'], ['p2', 'stacik', 'akkoord'], ['p2', 'marit', 'akkoord'], ['p2', 'emma', 'akkoord'],
-    ['p3', 'mirthe', 'akkoord'], ['p3', 'jonathan', 'bezwaar', 'De windvergelijking is mooi, maar voeg een Bijbeltekst toe (Johannes 3:8).']]
-    .map(([pp, p, v, c], i) => ({ id: 'v' + i, post_id: pp, user_id: u(p), value: v, comment: c || '', created_at: T(-3 + i % 3) }));
+    ['p3', 'mirthe', 'akkoord'], ['p3', 'jonathan', 'bezwaar', 'De windvergelijking is mooi, maar voeg een Bijbeltekst toe (Johannes 3:8).'],
+    ['p4', 'manuel', 'akkoord'], ['p4', 'mirthe', 'akkoord'], ['p4', 'damaris', 'akkoord'],
+    ['p5', 'manuel', 'akkoord'], ['p5', 'emma', 'akkoord'], ['p5', 'jonathan', 'akkoord'], ['p5', 'manuel', 'akkoord', '', 'ontwerp'], ['p5', 'marit', 'akkoord', '', 'ontwerp'],
+    ['p2', 'manuel', 'akkoord', '', 'ontwerp'], ['p2', 'marit', 'akkoord', '', 'ontwerp'], ['p2', 'emma', 'akkoord', '', 'ontwerp']]
+    .map(([pp, p, v, c, ph], i) => ({ id: 'v' + i, post_id: pp, phase: ph || 'inhoud', user_id: u(p), value: v, comment: c || '', created_at: T(-3 + i % 3) }));
   const events = [
     { id: 'e1', title: 'Upload Instagram + YouTube', type: 'upload', label: null, date: iso(tue), all_day: false, time_start: '09:30', time_end: '', recur: { freq: 'weekly', interval: 1, days: [2, 4], until: D(7 * 16) }, exdates: [], created_by: u('stacik'), created_at: T(-30) },
     { id: 'e2', title: 'Crewvergadering', type: 'vergadering', label: null, date: iso(addDays(thu, -56)), all_day: false, time_start: '19:30', time_end: '21:00', location: 'Victorkerk, jeugdruimte', recur: { freq: 'weekly', interval: 2, days: [4] }, exdates: [], created_by: u('manuel'), created_at: T(-40) },
@@ -899,6 +952,7 @@ function occList(from, to, filter) {
   // open datumprikkers staan als optie in de agenda
   DB.prikkers.filter(p => p.status === 'open').forEach(p => { const c = DB.concepts.find(x => x.id === p.concept_id); DB.prikker_opties.filter(o => o.prikker_id === p.id).forEach(o => { const ev = { id: 'pko-' + p.id, title: 'Optie: ' + p.title, type: 'optie', label: c?.label || null, date: o.date, all_day: !o.time_start, time_start: o.time_start || '', time_end: o.time_end || '', location: p.location || '', recur: null, exdates: [] }; if ((!filter || filter(ev)) && o.date >= from && o.date <= to) out.push({ ev, date: o.date }); }); });
   DB.vergaderingen.filter(v => v.status === 'open').forEach(v => DB.vergader_opties.filter(o => o.vergadering_id === v.id).forEach(o => { const ev = { id: 'vgo-' + v.id, title: 'Optie: ' + v.title, type: 'optie', label: null, date: o.date, all_day: !o.time_start, time_start: o.time_start || '', time_end: o.time_end || '', location: v.location || '', recur: null, exdates: [] }; if ((!filter || filter(ev)) && o.date >= from && o.date <= to) out.push({ ev, date: o.date }); }));
+  DB.posts.filter(p => p.publish_date && p.state !== 'ingetrokken').forEach(p => { const ev = postAsEvent(p); if ((!filter || filter(ev)) && p.publish_date >= from && p.publish_date <= to) out.push({ ev, date: p.publish_date }); });
   DB.evenementen.filter(e => e.date && ['gepland', 'afgerond'].includes(e.status)).forEach(e => {
     const ev = evtAsEvent(e); if (filter && !filter(ev)) return;
     const end = e.end_date && e.end_date > e.date ? e.end_date : e.date;
@@ -926,14 +980,6 @@ const statusInfo = {
   schets: { name: 'Schets', c: 'var(--text3)' }, definitief: { name: 'Definitief', c: 'var(--green)' },
   gefilmd: { name: 'Gefilmd', c: 'var(--accent)' }, archief: { name: 'Archief', c: 'var(--text3)' }
 };
-function postStatus(p) {
-  const v = DB.post_votes.filter(x => x.post_id === p.id), ja = v.filter(x => x.value === 'akkoord').length, nee = v.filter(x => x.value === 'bezwaar').length, need = Number(S('akkoordNodig')) || 3;
-  if (p.state === 'ingetrokken') return { key: 'ingetrokken', name: 'Ingetrokken', c: 'var(--text3)', ja, nee, need };
-  if (p.state === 'geplaatst') return { key: 'geplaatst', name: 'Geplaatst', c: 'var(--accent)', ja, nee, need };
-  if (nee > 0) return { key: 'bezwaar', name: 'Bezwaar', c: 'var(--red)', ja, nee, need };
-  if (ja >= need) return { key: 'goedgekeurd', name: 'Goedgekeurd', c: 'var(--green)', ja, nee, need };
-  return { key: 'stemming', name: 'In stemming', c: 'var(--amber)', ja, nee, need };
-}
 function figurantStats() {
   const counted = new Set(DB.concepts.filter(c => c.status !== 'schets').map(c => c.id));
   const counts = {}; members().forEach(m => counts[m.id] = 0);
@@ -984,7 +1030,14 @@ function notifications() {
     if (conceptNeed(c).open > 0 && !mine) out.push({ key: 'fig-' + c.id, page: 'concepten/' + c.id, icon: ICON.extra, c: 'var(--red)', t: `Figuranten gezocht: ${c.title}`, s: conceptNeed(c).text });
     if (!reactionsOf(c).some(r => r.user_id === ME.id) && !(c.authors || []).includes(ME.id)) out.push({ key: 'rc-' + c.id, page: 'concepten/' + c.id, icon: ICON.idea, t: `Wat vind je van “${c.title}”?`, s: 'Nieuw concept, laat je reactie achter' });
   });
-  DB.posts.forEach(p => { const st = postStatus(p); if (st.key === 'stemming' && p.created_by !== ME.id && !DB.post_votes.some(v => v.post_id === p.id && v.user_id === ME.id)) out.push({ key: 'pv-' + p.id, page: 'uitleg/' + p.id, icon: ICON.vote, t: `Is deze uitlegpost goed? “${p.title}”`, s: `${st.ja} van ${st.need} akkoord` }); });
+  DB.posts.forEach(p => {
+    const st = postStatus(p), ty = CTYPES[ctype(p)].name.toLowerCase();
+    if (st.key === 'stemming' && p.created_by !== ME.id && !pvotes(p, 'inhoud').some(v => v.user_id === ME.id)) out.push({ key: 'pv-' + p.id, page: 'uitleg/' + p.id, icon: ICON.vote, t: `Is de inhoud goed? “${p.title}”`, s: `${CTYPES[ctype(p)].name} · ${st.ja} van ${st.need} akkoord` });
+    if (st.key === 'ontwerpstem' && p.files_by !== ME.id && !pvotes(p, 'ontwerp').some(v => v.user_id === ME.id)) out.push({ key: 'ov-' + p.id, page: 'uitleg/' + p.id, icon: ICON.brush, t: `Is het ontwerp goed? “${p.title}”`, s: `Ontworpen door ${nameOf(p.files_by)} · ${st.oja} van ${st.oneed} akkoord` });
+    if (st.key === 'ontwerp' && (has('vormgever') || p.created_by === ME.id)) out.push({ key: 'on-' + p.id, page: 'uitleg/' + p.id, icon: ICON.brush, c: '#4cb8f5', t: `Ontwerp nodig: ${p.title}`, s: p.created_by === ME.id ? `De inhoud is goedgekeurd. Ontwerp je ${ty} zelf of laat het de vormgever doen.` : `De inhoud van deze ${ty} is goedgekeurd` });
+    if (st.key === 'ontwerpbezwaar' && (p.files_by === ME.id || p.created_by === ME.id)) out.push({ key: 'ob-' + p.id, page: 'uitleg/' + p.id, icon: ICON.brush, c: 'var(--red)', t: `Bezwaar op het ontwerp: ${p.title}`, s: 'Kijk wat er anders moet' });
+    if (st.key === 'klaar' && !p.publish_date && (p.created_by === ME.id)) out.push({ key: 'pd-' + p.id, page: 'uitleg/' + p.id, icon: ICON.cal, t: `Klaar om te plaatsen: ${p.title}`, s: 'Kies een postdatum' });
+  });
   occList(today(), iso(addDays(new Date(), 7)), e => typeOf(e.type).rsvp && !e.vergadering_id).forEach(o => {
     if (!DB.rsvps.some(r => r.event_id === o.ev.id && r.occ === o.date && r.user_id === ME.id)) out.push({ key: 'rs-' + o.ev.id + o.date, open: { ev: o.ev.id, date: o.date }, icon: typeIcon(o.ev.type), t: `Ben je erbij? ${o.ev.title}`, s: fmtDay(o.date) + (o.ev.time_start && !o.ev.all_day ? ' om ' + o.ev.time_start : '') });
   });
@@ -998,7 +1051,7 @@ function notifications() {
 }
 const navCounts = n => ({
   concepten: n.filter(x => x.key.startsWith('fig-') || x.key.startsWith('rc-') || x.key.startsWith('sk-')).length,
-  uitleg: n.filter(x => x.key.startsWith('pv-')).length,
+  uitleg: n.filter(x => /^(pv-|ov-|on-|ob-|pd-)/.test(x.key)).length,
   figuranten: n.filter(x => x.key === 'balans').length,
   agenda: n.filter(x => x.key.startsWith('rs-')).length,
   evenementen: n.filter(x => x.key.startsWith('hp-') || x.key.startsWith('ei-') || x.key.startsWith('tk-')).length,
@@ -1010,7 +1063,7 @@ const navCounts = n => ({
 /* ============================================================
    UI-basis
    ============================================================ */
-const UI = { cal: 'maand', calCursor: today(), cFilter: 'actief', cLabel: '', pFilter: 'open', statP: 90, side: true };
+const UI = { cal: 'maand', calCursor: today(), cFilter: 'actief', cLabel: '', pFilter: 'open', pType: '', statP: 90, side: true };
 try { Object.assign(UI, JSON.parse(localStorage.getItem('vycrew-ui') || '{}')); } catch (e) {}
 const saveUI = () => { try { localStorage.setItem('vycrew-ui', JSON.stringify({ cal: UI.cal, side: UI.side, theme: UI.theme })); } catch (e) {} };
 UI.calCursor = today();
@@ -1059,7 +1112,7 @@ const labelSelect = (cur, allowNone = true) => `<select name="label">${allowNone
    ============================================================ */
 const PAGES = [
   { id: 'overzicht', name: 'Overzicht', icon: 'home' }, { id: 'agenda', name: 'Agenda', icon: 'cal' },
-  { group: 'Maken' }, { id: 'concepten', name: 'Concepten', icon: 'idea' }, { id: 'uitleg', name: 'Uitlegposts', icon: 'post' }, { id: 'figuranten', name: 'Figuranten', icon: 'extra' }, { id: 'planning', name: 'Draaiplanning', icon: 'film' }, { id: 'evenementen', name: 'Evenementen', icon: 'star' },
+  { group: 'Maken' }, { id: 'concepten', name: 'Concepten', icon: 'idea' }, { id: 'uitleg', name: 'Content', icon: 'post' }, { id: 'ontwerpen', name: 'Ontwerpen', icon: 'brush' }, { id: 'figuranten', name: 'Figuranten', icon: 'extra' }, { id: 'planning', name: 'Draaiplanning', icon: 'film' }, { id: 'evenementen', name: 'Evenementen', icon: 'star' },
   { group: 'Crew' }, { id: 'vergaderingen', name: 'Vergaderingen', icon: 'meet' }, { id: 'kas', name: 'Kas', icon: 'kas' }, { id: 'crew', name: 'Crewleden', icon: 'crew' }, { id: 'gasten', name: 'Gasten', icon: 'user', show: () => can.productie() },
   { group: 'Beheer', show: () => can.beheer() }, { id: 'beheer', name: 'Functies en instellingen', icon: 'gear', show: () => can.beheer() }, { id: 'statistieken', name: 'Productiviteit', icon: 'stats', show: () => can.stats() },
 ];
@@ -1085,6 +1138,7 @@ function renderShell() {
         <button class="icon-btn" data-act="bell" id="bell" aria-label="Meldingen" aria-haspopup="true">${ICON.bell}</button>
       </header>
       <main class="content" id="content"></main>
+      <div class="bm-host" id="bmHost"></div>
     </div>
   </div><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
   $('#q').addEventListener('input', e => searchPop(e.target.value));
@@ -1121,6 +1175,7 @@ function render() {
   const c = $('#content'), keep = lastPage === location.hash ? c.scrollTop : 0;
   c.innerHTML = `<div class="page${lastPage === location.hash ? '' : ' intro'}">${v.html}</div>`;
   c.scrollTop = keep;
+  $('#app').classList.toggle('design-mode', !!v.design);
   $('#barTitle').textContent = v.title;
   $('#barAction').innerHTML = v.action || '';
   document.title = `${v.title} · V!CTOR YOUTH Crew`;
@@ -1142,7 +1197,7 @@ function searchPop(q) {
   const hit = s => (s || '').toLowerCase().includes(q);
   const res = [
     ...DB.concepts.filter(c => can.seeConcept(c) && (hit(c.title) || hit(c.pitch) || hit(c.script))).map(c => ({ h: 'concepten/' + c.id, icon: ICON.idea, t: c.title, s: 'Concept · ' + statusInfo[c.status].name })),
-    ...DB.posts.filter(p => hit(p.title) || hit(p.body)).map(p => ({ h: 'uitleg/' + p.id, icon: ICON.post, t: p.title, s: 'Uitlegpost · ' + postStatus(p).name })),
+    ...DB.posts.filter(p => hit(p.title) || hit(p.body)).map(p => ({ h: 'uitleg/' + p.id, icon: ICON.post, t: p.title, s: CTYPES[ctype(p)].name + ' · ' + postStatus(p).name })),
     ...DB.events.filter(e => hit(e.title) || hit(e.location)).map(e => ({ ev: e.id, icon: typeIcon(e.type), t: e.title, s: typeOf(e.type).name + ' · ' + (e.recur ? recurText(e) : fmtDay(e.date)) })),
     ...members().filter(m => hit(m.name)).map(m => ({ h: 'crew', icon: ICON.user, t: m.name, s: m.title || '' })),
   ].slice(0, 12);
@@ -1426,6 +1481,7 @@ function conceptDetail(id) {
   if (edit && c.status === 'schets') actions.push(`<button class="btn primary" data-act="publish" data-id="${c.id}">Definitief maken</button>`);
   if (edit && c.status === 'definitief') actions.push(`<button class="btn" data-act="planshoot" data-id="${c.id}">Draaidag plannen</button>`, `<button class="btn" data-act="cstatus" data-v="gefilmd" data-id="${c.id}">Markeer als gefilmd</button>`);
   if (edit && c.status === 'gefilmd') actions.push(`<button class="btn" data-act="cstatus" data-v="archief" data-id="${c.id}">Archiveren</button>`);
+  { const reel = DB.posts.find(x => x.concept_id === c.id && x.type === 'reel'); if (reel) actions.push(`<a class="btn" href="#/uitleg/${reel.id}">${ICON.post}Bekijk de reel</a>`); else if (['definitief', 'gefilmd'].includes(c.status) && (can.concept() || has('vormgever'))) actions.push(`<button class="btn" data-act="newreel" data-id="${c.id}">${ICON.plus}Reel aanmaken</button>`); }
   if (can.beheer() && c.status !== 'schets' && c.status !== 'definitief') actions.push(`<button class="btn plain" data-act="cstatus" data-v="definitief" data-id="${c.id}">Terug naar definitief</button>`);
   const shoot = DB.events.find(e => e.concept_id === c.id && e.type === 'draaidag');
   return {
@@ -1529,65 +1585,219 @@ VIEWS.figuranten = () => {
   };
 };
 
-/* ---------- uitlegposts ---------- */
+/* ---------- content: reels, posts en videoposts ---------- */
+const CTYPES = {
+  reel: { name: 'Reel', desc: 'Gemonteerd in Premiere, op basis van een concept.', bm: 'thumbnailmaker', bmName: 'Thumbnailmaker' },
+  post: { name: 'Post', desc: 'Uitleg- of citaatpost met slides.', bm: 'postmaker', bmName: 'Postmaker' },
+  videopost: { name: 'Videopost', desc: 'Fragment uit de preek, daarna slides.', bm: 'videopostmaker', bmName: 'Videopostmaker' }
+};
+const ctype = p => CTYPES[p.type] ? p.type : 'post';
+const BM_THEME = { uitdepreek: 'spokenword' };
+const pvotes = (p, phase) => DB.post_votes.filter(v => v.post_id === p.id && (v.phase || 'inhoud') === phase);
+const filesOf = p => Array.isArray(p.files) ? p.files : [];
+const CSTEPS = { reel: ['In montage', 'Klaar', 'Gepland', 'Geplaatst'], post: ['Inhoud', 'Ontwerp', 'Ontwerp akkoord', 'Gepland', 'Geplaatst'] };
+function postStatus(p) {
+  const need = Number(S('akkoordNodig')) || 3, needO = Number(S('ontwerpNodig')) || need;
+  const vi = pvotes(p, 'inhoud'), vo = pvotes(p, 'ontwerp');
+  const base = { ja: vi.filter(x => x.value === 'akkoord').length, nee: vi.filter(x => x.value === 'bezwaar').length, need, oja: vo.filter(x => x.value === 'akkoord').length, onee: vo.filter(x => x.value === 'bezwaar').length, oneed: needO };
+  const r = (key, name, c, step) => ({ key, name, c, step, ...base });
+  if (p.state === 'ingetrokken') return r('ingetrokken', 'Ingetrokken', 'var(--text3)', -1);
+  if (p.state === 'geplaatst') return r('geplaatst', 'Geplaatst', 'var(--accent)', 9);
+  const ready = (step) => p.publish_date ? r('gepland', 'Gepland ' + fmtShort(p.publish_date), 'var(--green)', step + 1) : r('klaar', 'Klaar om te plaatsen', 'var(--green)', step);
+  if (ctype(p) === 'reel') return p.reel_ready ? ready(1) : r('montage', 'In montage', 'var(--amber)', 0);
+  if (base.nee > 0) return r('bezwaar', 'Bezwaar op inhoud', 'var(--red)', 0);
+  if (base.ja < need) return r('stemming', 'Inhoud in stemming', 'var(--amber)', 0);
+  if (!filesOf(p).length) return r('ontwerp', 'Ontwerp nodig', '#4cb8f5', 1);
+  if (base.onee > 0) return r('ontwerpbezwaar', 'Bezwaar op ontwerp', 'var(--red)', 1);
+  if (base.oja < needO) return r('ontwerpstem', 'Ontwerp in stemming', 'var(--amber)', 1);
+  return ready(2);
+}
+const PGROUPS = { open: ['montage', 'stemming', 'bezwaar'], ontwerp: ['ontwerp', 'ontwerpstem', 'ontwerpbezwaar'], klaar: ['klaar', 'gepland'], geplaatst: ['geplaatst'], ingetrokken: ['ingetrokken'] };
+const typeChip = p => `<span class="ctype">${CTYPES[ctype(p)].name}</span>`;
+const postAsEvent = p => ({ id: 'pst-' + p.id, title: CTYPES[ctype(p)].name + ': ' + p.title, type: 'post', label: p.label, date: p.publish_date, all_day: true, time_start: '', time_end: '', location: '', recur: null, exdates: [] });
+
 VIEWS.uitleg = id => id ? postDetail(id) : postList();
 function postList() {
-  const filters = [['open', 'Lopend'], ['goedgekeurd', 'Goedgekeurd'], ['geplaatst', 'Geplaatst'], ['ingetrokken', 'Ingetrokken']];
-  const list = DB.posts.map(p => ({ p, st: postStatus(p) })).filter(({ st }) => UI.pFilter === 'open' ? ['stemming', 'bezwaar'].includes(st.key) : st.key === UI.pFilter).sort((a, b) => b.p.created_at.localeCompare(a.p.created_at));
+  const filters = [['open', 'Lopend'], ['ontwerp', 'Ontwerp'], ['klaar', 'Klaar en gepland'], ['geplaatst', 'Geplaatst'], ['ingetrokken', 'Ingetrokken']];
+  const types = [['', 'Alles'], ['reel', 'Reels'], ['post', 'Posts'], ['videopost', 'Videoposts']];
+  const list = DB.posts.map(p => ({ p, st: postStatus(p) })).filter(({ p, st }) => PGROUPS[UI.pFilter].includes(st.key) && (!UI.pType || ctype(p) === UI.pType))
+    .sort((a, b) => UI.pFilter === 'klaar' ? (a.p.publish_date || '9').localeCompare(b.p.publish_date || '9') : b.p.created_at.localeCompare(a.p.created_at));
+  const waits = p => { const st = postStatus(p); return (st.key === 'stemming' && p.created_by !== ME.id && !pvotes(p, 'inhoud').some(v => v.user_id === ME.id)) || (st.key === 'ontwerpstem' && p.files_by !== ME.id && !pvotes(p, 'ontwerp').some(v => v.user_id === ME.id)) || (st.key === 'ontwerp' && (has('vormgever') || p.created_by === ME.id)); };
+  const cnt = k => DB.posts.filter(p => PGROUPS[k].includes(postStatus(p).key) && (!UI.pType || ctype(p) === UI.pType)).length;
+  const newBtn = can.content() ? `<button class="btn primary" data-act="newpost">${ICON.plus}Nieuwe content</button>` : '';
   return {
-    title: 'Uitlegposts', action: can.uitleg() ? `<button class="btn primary" data-act="newpost">${ICON.plus}Nieuw voorstel</button>` : '',
-    html: `${ph('Uitlegposts', `Voorstellen voor uitlegposts. Een voorstel is goedgekeurd bij ${S('akkoordNodig')}× akkoord en geen bezwaar.`)}
-    <div class="toolbar"><div class="seg" role="group" aria-label="Status">${filters.map(([k, l]) => `<button data-act="pfilter" data-v="${k}" aria-pressed="${UI.pFilter === k}">${l}</button>`).join('')}</div></div>
-    <div class="group">${list.length ? list.map(({ p, st }) => { const voted = DB.post_votes.some(v => v.post_id === p.id && v.user_id === ME.id); return `<a class="li" href="#/uitleg/${p.id}">${tag(p.label)}<span class="main-t"><b>${esc(p.title)}</b><small>Voorstel van ${esc(nameOf(p.created_by))} · ${ago(p.created_at)}</small></span><span class="val"><span class="status" style="--c:${st.c}">${st.name}</span><span>${st.ja}/${st.need}</span>${st.key === 'stemming' && !voted && p.created_by !== ME.id ? '<span class="badge">1</span>' : ''}</span>${ICON.chev}</a>`; }).join('') : `<div class="empty-state"><b>Hier staat nog niets</b><p>${can.uitleg() ? 'Doe een voorstel. De crew laat weten of het goed is.' : 'Zodra de uitlegpostmakers een voorstel doen, kun je hier stemmen.'}</p>${can.uitleg() ? `<button class="btn primary" data-act="newpost">${ICON.plus}Nieuw voorstel</button>` : ''}</div>`}</div>`
+    title: 'Content', action: newBtn,
+    html: `${ph('Content', `Reels, posts en videoposts, van idee tot online. Inhoud en ontwerp zijn goedgekeurd bij ${S('akkoordNodig')}× akkoord en geen bezwaar.`)}
+    <div class="toolbar"><div class="seg" role="group" aria-label="Status">${filters.map(([k, l]) => `<button data-act="pfilter" data-v="${k}" aria-pressed="${UI.pFilter === k}">${l}${cnt(k) ? ` <span class="cnt">${cnt(k)}</span>` : ''}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Soort">${types.map(([k, l]) => `<button data-act="ptype" data-v="${k}" aria-pressed="${(UI.pType || '') === k}">${l}</button>`).join('')}</div></div>
+    <div class="group">${list.length ? list.map(({ p, st }) => `<a class="li" href="#/uitleg/${p.id}">${tag(p.label)}<span class="main-t"><b>${esc(p.title)}</b><small>${CTYPES[ctype(p)].name} · ${esc(nameOf(p.created_by))}${p.files_by && p.files_by !== p.created_by ? ', ontwerp ' + esc(nameOf(p.files_by)) : ''} · ${ago(p.created_at)}</small></span><span class="val"><span class="status" style="--c:${st.c}">${st.name}</span>${st.key === 'stemming' ? `<span>${st.ja}/${st.need}</span>` : st.key === 'ontwerpstem' ? `<span>${st.oja}/${st.oneed}</span>` : ''}${waits(p) ? '<span class="badge">1</span>' : ''}</span>${ICON.chev}</a>`).join('')
+      : `<div class="empty-state"><b>Hier staat niets</b><p>${can.content() ? 'Zet een reel, post of videopost klaar. De crew kijkt mee.' : 'Zodra iemand content klaarzet, zie je het hier.'}</p>${newBtn}</div>`}</div>`
   };
+}
+const slidesOf = p => (p.body || '').split(/\n-{3,}\n/).map(s => s.trim()).filter(Boolean);
+// tekst per slide -> {kop, tekst, bron} voor de Brandmaker
+function bmSlides(p) {
+  return slidesOf(p).map(s => {
+    const lines = s.split('\n').map(x => x.trim()).filter(Boolean); let bron = '';
+    const bi = lines.findIndex(l => /^(bron:|—|–)/i.test(l)); if (bi > 0) bron = lines.splice(bi, 1)[0].replace(/^(—|–)\s*/, '');
+    if (lines.length === 1) return lines[0].length <= 60 ? { kop: lines[0], tekst: '', bron } : { kop: '', tekst: lines[0], bron };
+    return { kop: lines[0] || '', tekst: lines.slice(1).join('\n'), bron };
+  });
 }
 function postDetail(id) {
   const p = DB.posts.find(x => x.id === id);
-  if (!p) return { title: 'Uitlegpost', html: `<div class="empty-state"><b>Deze post bestaat niet (meer)</b><p></p><a class="btn" href="#/uitleg">Naar uitlegposts</a></div>` };
-  const st = postStatus(p), votes = DB.post_votes.filter(v => v.post_id === p.id), my = votes.find(v => v.user_id === ME.id), own = p.created_by === ME.id;
-  const slides = (p.body || '').split(/\n-{3,}\n/).map(s => s.trim()).filter(Boolean);
-  const edit = can.editPost(p);
+  if (!p) return { title: 'Content', html: `<div class="empty-state"><b>Dit item bestaat niet (meer)</b><p></p><a class="btn" href="#/uitleg">Naar content</a></div>` };
+  const st = postStatus(p), t = ctype(p), own = p.created_by === ME.id, edit = can.editPost(p), des = can.design(p), files = filesOf(p);
+  const slides = slidesOf(p), concept = p.concept_id && DB.concepts.find(c => c.id === p.concept_id);
+  const steps = CSTEPS[t === 'reel' ? 'reel' : 'post'];
+  const stepper = st.step < 0 ? '' : `<ol class="stepper">${steps.map((s, i) => `<li class="${i < st.step ? 'done' : i === Math.min(st.step, steps.length - 1) && st.key !== 'geplaatst' ? 'now' : st.key === 'geplaatst' ? 'done' : ''}"><span>${s}</span></li>`).join('')}</ol>`;
+  const btns = [];
+  if (edit && p.state === 'open') btns.push(`<button class="btn" data-act="editpost" data-id="${p.id}">Aanpassen</button>`);
+  if (des && p.state === 'open' && (t === 'reel' || st.step >= 1)) btns.push(`<a class="btn${st.key === 'ontwerp' ? ' primary' : ''}" href="#/ontwerpen/${p.id}">${ICON.brush}${files.length ? 'Ontwerp aanpassen' : t === 'reel' ? 'Cover maken' : 'Ontwerpen'} in de Brandmaker</a>`);
+  if (t === 'reel' && des && p.state === 'open') btns.push(p.reel_ready ? `<button class="btn plain" data-act="reelready" data-v="0" data-id="${p.id}">Terug naar montage</button>` : `<button class="btn primary" data-act="reelready" data-v="1" data-id="${p.id}">Montage is klaar</button>`);
+  if ((edit || des) && ['klaar', 'gepland'].includes(st.key)) btns.push(`<button class="btn primary" data-act="pstate" data-v="geplaatst" data-id="${p.id}">Markeer als geplaatst</button>`);
+  if (edit && p.state === 'open') btns.push(`<button class="btn plain" data-act="pstate" data-v="ingetrokken" data-id="${p.id}">Intrekken</button>`);
+  if (edit && p.state === 'ingetrokken') btns.push(`<button class="btn" data-act="pstate" data-v="open" data-id="${p.id}">Terugzetten</button>`);
+  if (can.beheer() && p.state === 'geplaatst') btns.push(`<button class="btn plain" data-act="pstate" data-v="open" data-id="${p.id}">Toch niet geplaatst</button>`);
+  const votePanel = (phase) => {
+    const vs = pvotes(p, phase), my = vs.find(v => v.user_id === ME.id), ja = phase === 'inhoud' ? st.ja : st.oja, nee = phase === 'inhoud' ? st.nee : st.onee, need = phase === 'inhoud' ? st.need : st.oneed;
+    const mine = phase === 'inhoud' ? own : p.files_by === ME.id, openV = p.state === 'open' && (phase === 'inhoud' ? st.step === 0 : st.step === 1 && files.length);
+    return `<div class="panel"><h3>${phase === 'inhoud' ? 'Is de inhoud goed?' : 'Is het ontwerp goed?'}</h3>
+      <div class="progress" style="--c:${nee ? 'var(--red)' : 'var(--green)'};margin-bottom:8px"><i style="width:${Math.min(1, ja / need) * 100}%"></i></div>
+      <p style="margin:0 0 12px;color:var(--text2)">${ja} van ${need} keer akkoord nodig${nee ? `, ${plural(nee, 'bezwaar', 'bezwaren')}` : ', geen bezwaar'}.</p>
+      ${mine ? `<p style="margin:0;color:var(--text2)">${phase === 'inhoud' ? 'Je hebt dit zelf klaargezet' : 'Je hebt dit zelf ontworpen'}, dus je stemt niet mee.</p>` : openV ? `<div class="seg" role="group" aria-label="Jouw stem" style="width:100%"><button style="flex:1" data-act="vote" data-phase="${phase}" data-v="akkoord" data-id="${p.id}" aria-pressed="${my?.value === 'akkoord'}">Akkoord</button><button style="flex:1" data-act="vote" data-phase="${phase}" data-v="bezwaar" data-id="${p.id}" aria-pressed="${my?.value === 'bezwaar'}">Bezwaar</button></div>${my ? `<button class="btn sm plain" style="margin-top:8px" data-act="unvote" data-phase="${phase}" data-id="${p.id}">Stem intrekken</button>` : ''}` : ''}
+      <div style="margin-top:12px">${vs.map(v => `<div class="comment">${av(v.user_id, 'sm')}<div><b>${esc(nameOf(v.user_id))}</b> <small style="color:${v.value === 'bezwaar' ? 'var(--red)' : 'var(--green)'}">${v.value === 'bezwaar' ? 'Bezwaar' : 'Akkoord'}</small>${v.comment ? `<p>${esc(v.comment)}</p>` : ''}</div></div>`).join('') || '<p style="margin:0;color:var(--text2);font-size:12px">Nog geen stemmen.</p>'}</div></div>`;
+  };
+  const planPanel = `<div class="panel"><h3>Online zetten</h3>
+    ${(edit || des) && p.state === 'open' ? `<label class="field" style="margin:0"><span>Postdatum</span><input type="date" data-act="pubdate" data-id="${p.id}" value="${p.publish_date || ''}"><small>Komt als “${CTYPES[t].name} online” in de agenda.</small></label>` : `<p style="margin:0;color:var(--text2)">${p.publish_date ? 'Postdatum: ' + fmtDay(p.publish_date) : 'Nog geen postdatum.'}</p>`}</div>`;
+  const filesHtml = `<div class="group-h"><h3>${t === 'reel' ? 'Cover' : 'Ontwerp'}</h3><small style="color:var(--text2)">${files.length ? `${plural(files.length, 'afbeelding', 'afbeeldingen')} · ${esc(nameOf(p.files_by))}, ${ago(p.files_at)}` : ''}</small></div>
+    ${files.length ? `<div class="designs">${files.map((f, i) => `<figure class="design"><a class="ph" data-file="${esc(f.path)}" href="#" data-act="openfile" data-i="${i}" data-id="${p.id}" aria-label="${esc(f.name)} openen"><span class="spin"></span></a><figcaption><span>${i + 1}</span>${des && p.state === 'open' ? `<button class="icon-btn sm" data-act="delfile" data-id="${p.id}" data-i="${i}" aria-label="${esc(f.name)} verwijderen">${ICON.x}</button>` : ''}</figcaption></figure>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin:8px 0 24px;flex-wrap:wrap"><button class="btn sm" data-act="dlfiles" data-id="${p.id}">${ICON.download}Alles downloaden</button></div>`
+      : `<div class="group" style="margin-bottom:24px"><div class="empty-state"><b>${t === 'reel' ? 'Nog geen cover' : 'Nog geen ontwerp'}</b><p>${t === 'reel' ? 'Maak een cover met de Thumbnailmaker. Exports komen hier vanzelf te staan.' : st.step < 1 ? 'Eerst keurt de crew de inhoud goed. Daarna kan het ontwerp gemaakt worden.' : `Open de ${CTYPES[t].bmName}: de tekst staat er al in. Wat je exporteert, komt hier vanzelf te staan.`}</p>${des && p.state === 'open' && (t === 'reel' || st.step >= 1) ? `<a class="btn primary" href="#/ontwerpen/${p.id}">${ICON.brush}Open de ${CTYPES[t].bmName}</a>` : ''}</div></div>`}`;
+  const textHtml = t === 'reel'
+    ? (p.body ? `<div class="group-h"><h3>Notities voor de montage</h3></div><div class="panel" style="white-space:pre-wrap">${esc(p.body)}</div>` : '')
+    : `${t === 'videopost' ? `<div class="group-h"><h3>Fragment uit de preek</h3></div><div class="panel" style="white-space:pre-wrap">${esc(p.note || 'Nog niet ingevuld.')}</div>` : ''}
+      <div class="group-h"><h3>Tekst per slide</h3><small style="color:var(--text2)">${plural(slides.length, 'slide', 'slides')}</small></div>
+      <div class="slides">${t === 'videopost' ? '<div class="slide video"><span class="n">1</span>Video uit de preek</div>' : ''}${slides.map((s, i) => `<div class="slide"><span class="n">${i + (t === 'videopost' ? 2 : 1)}</span>${esc(s)}</div>`).join('')}</div>`;
   return {
     title: p.title,
-    html: `<div class="detail-head"><div class="meta"><a class="btn plain sm" href="#/uitleg">${ICON.left}Uitlegposts</a>${tag(p.label, true)}<span class="status" style="--c:${st.c}">${st.name}</span></div>
-      <h1>${esc(p.title)}</h1><p>Voorstel van ${esc(nameOf(p.created_by))}, ${ago(p.created_at)}.</p>
-      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${edit && p.state === 'open' ? `<button class="btn" data-act="editpost" data-id="${p.id}">Aanpassen</button>` : ''}${edit && st.key === 'goedgekeurd' ? `<button class="btn primary" data-act="pstate" data-v="geplaatst" data-id="${p.id}">Markeer als geplaatst</button>` : ''}${edit && p.state === 'open' ? `<button class="btn plain" data-act="pstate" data-v="ingetrokken" data-id="${p.id}">Intrekken</button>` : ''}${edit && p.state === 'ingetrokken' ? `<button class="btn" data-act="pstate" data-v="open" data-id="${p.id}">Opnieuw voorleggen</button>` : ''}</div></div>
-    <div class="two"><div><div class="group-h"><h3>Slides</h3><small style="color:var(--text2)">${plural(slides.length, 'slide', 'slides')}</small></div>
-      <div class="slides">${slides.map((s, i) => `<div class="slide"><span class="n">${i + 1}</span>${esc(s)}</div>`).join('')}</div></div>
-    <div><div class="panel"><h3>Is dit goed?</h3>
-      <div class="progress" style="--c:${st.nee ? 'var(--red)' : 'var(--green)'};margin-bottom:8px"><i style="width:${Math.min(1, st.ja / st.need) * 100}%"></i></div>
-      <p style="margin:0 0 12px;color:var(--text2)">${st.ja} van ${st.need} keer akkoord nodig${st.nee ? `, ${plural(st.nee, 'bezwaar', 'bezwaren')}` : ', geen bezwaar'}.</p>
-      ${own ? '<p style="margin:0;color:var(--text2)">Je hebt dit zelf voorgesteld, dus je stemt niet mee.</p>' : p.state === 'open' ? `<div class="seg" role="group" aria-label="Jouw stem" style="width:100%"><button style="flex:1" data-act="vote" data-v="akkoord" data-id="${p.id}" aria-pressed="${my?.value === 'akkoord'}">Akkoord</button><button style="flex:1" data-act="vote" data-v="bezwaar" data-id="${p.id}" aria-pressed="${my?.value === 'bezwaar'}">Bezwaar</button></div>${my ? `<button class="btn sm plain" style="margin-top:8px" data-act="unvote" data-id="${p.id}">Stem intrekken</button>` : ''}` : ''}
-      <div style="margin-top:12px">${votes.map(v => `<div class="comment">${av(v.user_id, 'sm')}<div><b>${esc(nameOf(v.user_id))}</b> <small style="color:${v.value === 'bezwaar' ? 'var(--red)' : 'var(--green)'}">${v.value === 'bezwaar' ? 'Bezwaar' : 'Akkoord'}</small>${v.comment ? `<p>${esc(v.comment)}</p>` : ''}</div></div>`).join('') || '<p style="margin:0;color:var(--text2);font-size:12px">Nog geen stemmen.</p>'}</div>
-    </div>${edit ? `<button class="btn plain danger" data-act="delpost" data-id="${p.id}">Voorstel verwijderen</button>` : ''}</div></div>`
+    html: `<div class="detail-head"><div class="meta"><a class="btn plain sm" href="#/uitleg">${ICON.left}Content</a>${typeChip(p)}${tag(p.label, true)}<span class="status" style="--c:${st.c}">${st.name}</span></div>
+      <h1>${esc(p.title)}</h1><p>Klaargezet door ${esc(nameOf(p.created_by))}, ${ago(p.created_at)}.${concept ? ` Hoort bij het concept <a href="#/concepten/${concept.id}">${esc(concept.title)}</a>.` : ''}</p>
+      ${stepper}<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${btns.join('')}</div></div>
+    <div class="two"><div>${filesHtml}${textHtml}</div>
+    <div>${t !== 'reel' && st.step >= 1 && files.length ? votePanel('ontwerp') : ''}${t !== 'reel' ? votePanel('inhoud') : ''}${planPanel}${edit ? `<button class="btn plain danger" data-act="delpost" data-id="${p.id}">Verwijderen</button>` : ''}</div></div>`,
+    after: () => loadThumbs(p)
   };
 }
-function postSheet(p) {
-  const isNew = !p; p = p || { title: '', label: 'algemeen', body: '' };
-  const hasVotes = !isNew && DB.post_votes.some(v => v.post_id === p.id);
+const THUMB = {};
+async function loadThumbs(p) {
+  for (const a of $$('[data-file]')) { const path = a.dataset.file; try { const u = THUMB[path] || (THUMB[path] = await store.fileUrl(path, 'ontwerpen')); a.innerHTML = `<img src="${esc(u)}" alt="" loading="lazy">`; } catch (e) { a.innerHTML = '<small>Niet te laden</small>'; } }
+}
+function postSheet(p, preset = {}) {
+  const isNew = !p; p = p || { title: '', label: 'algemeen', body: '', type: preset.type || (can.uitleg() || has('vormgever') ? 'post' : 'reel'), concept_id: preset.concept_id || null, note: '', publish_date: '', ...preset };
+  const hasVotes = !isNew && pvotes(p, 'inhoud').length && ctype(p) !== 'reel';
+  const conceptOpts = DB.concepts.filter(c => c.status !== 'schets').sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => opt(c.id, c.title, c.id === p.concept_id)).join('');
+  const typeOk = k => k === 'reel' ? (can.concept() || has('vormgever')) : (can.uitleg() || has('vormgever'));
   sheet({
-    title: isNew ? 'Nieuw voorstel voor een uitlegpost' : 'Voorstel aanpassen', wide: true, submit: isNew ? 'Voorleggen aan de crew' : 'Opslaan',
-    body: `<label class="field"><span>Titel</span><input name="title" value="${esc(p.title)}" placeholder="Bijv. Wat is genade?" maxlength="100"></label>
-      <label class="field"><span>Label</span>${labelSelect(p.label)}</label>
-      <label class="field"><span>Tekst per slide</span><textarea class="script" name="body" placeholder="Slide 1&#10;---&#10;Slide 2&#10;---&#10;Slide 3">${esc(p.body || '')}</textarea><small>Zet een regel met --- tussen de slides. De eerste slide is de cover.</small></label>
-      ${hasVotes ? '<div class="notice" style="--c:var(--amber);margin:0"><div><b>Stemmen worden gewist</b><p>Na het aanpassen stemt iedereen opnieuw, zodat elke stem over de nieuwe versie gaat.</p></div></div>' : ''}`,
+    title: isNew ? 'Nieuwe content' : 'Aanpassen', wide: true, submit: isNew ? 'Klaarzetten' : 'Opslaan',
+    body: `${isNew ? `<div class="field"><span>Soort</span><div class="chipset" role="radiogroup" aria-label="Soort">${Object.entries(CTYPES).filter(([k]) => typeOk(k)).map(([k, v]) => `<label class="chip" style="position:relative"><input type="radio" name="type" value="${k}"${ctype(p) === k ? ' checked' : ''} style="position:absolute;opacity:0;pointer-events:none">${v.name}</label>`).join('')}</div><small id="typeDesc">${CTYPES[ctype(p)].desc}</small></div>` : `<input type="hidden" name="type" value="${ctype(p)}">`}
+      <label class="field"><span>Titel</span><input name="title" value="${esc(p.title)}" placeholder="Bijv. Wat is genade?" maxlength="100"></label>
+      <div class="row2"><label class="field"><span>Label</span>${labelSelect(p.label)}</label>
+      <label class="field"><span>Postdatum</span><input type="date" name="publish_date" value="${p.publish_date || ''}"><small>Mag je later kiezen.</small></label></div>
+      <div data-for="reel"><label class="field"><span>Hoort bij concept</span><select name="concept_id">${opt('', 'Geen')}${conceptOpts}</select></label>
+        <label class="field"><span>Notities voor de montage</span><textarea name="reelbody" placeholder="Bijv. muziek, lengte, welke shots">${esc(ctype(p) === 'reel' ? p.body || '' : '')}</textarea></label></div>
+      <div data-for="videopost"><label class="field"><span>Fragment uit de preek</span><textarea name="note" placeholder="Bijv. preek 14 december, 23:10 tot 24:05, over vergeving">${esc(p.note || '')}</textarea></label></div>
+      <div data-for="post videopost"><label class="field"><span>Tekst per slide</span><textarea class="script" name="body" placeholder="Wat is genade?&#10;---&#10;Iets krijgen wat je niet verdient.&#10;---&#10;Uit genade bent u gered.&#10;Bron: Efeziërs 2:8">${esc(ctype(p) !== 'reel' ? p.body || '' : '')}</textarea><small>Zet een regel met --- tussen de slides. Eerste regel van een slide is de kop, een regel met “Bron:” wordt de bron.</small></label></div>
+      ${hasVotes ? '<div class="notice" style="--c:var(--amber);margin:0"><div><b>Stemmen worden gewist</b><p>Pas je de tekst aan, dan stemt iedereen opnieuw over de inhoud.</p></div></div>' : ''}`,
+    onOpen: d => { d.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', () => postFormType(d))); postFormType(d); },
     onSubmit: async (fd, d) => {
-      const title = fd.get('title').trim(), body = fd.get('body').trim();
-      if (!title) return fieldErr(d, 'title', 'Geef het voorstel een titel.'); if (!body) return fieldErr(d, 'body', 'Schrijf de tekst voor de slides.');
-      if (isNew) { const n = await store.insert('posts', { title, body, label: fd.get('label') || null, state: 'open', created_by: ME.id }); toast('Voorgelegd aan de crew'); go('uitleg/' + n.id); }
-      else { await store.update('posts', p.id, { title, body, label: fd.get('label') || null }); if (hasVotes) await store.removeWhere('post_votes', 'post_id', p.id); toast('Aangepast'); }
+      const type = fd.get('type'), title = fd.get('title').trim(), body = (type === 'reel' ? fd.get('reelbody') : fd.get('body')).trim();
+      if (!title) return fieldErr(d, 'title', 'Geef het een titel.'); if (type !== 'reel' && !body) return fieldErr(d, 'body', 'Schrijf de tekst voor de slides.');
+      const row = { type, title, body, label: fd.get('label') || null, publish_date: fd.get('publish_date') || null, concept_id: type === 'reel' ? fd.get('concept_id') || null : p.concept_id || null, note: type === 'videopost' ? fd.get('note').trim() : '' };
+      if (isNew) { const n = await store.insert('posts', { ...row, state: 'open', files: [], created_by: ME.id }); toast(type === 'reel' ? 'Reel staat klaar' : 'Voorgelegd aan de crew'); go('uitleg/' + n.id); }
+      else { const changed = body !== (p.body || '') || row.note !== (p.note || ''); await store.update('posts', p.id, row); if (hasVotes && changed) await removeVotes(p.id, 'inhoud'); toast('Aangepast'); }
     }
   });
 }
-function voteSheet(p, value) {
-  const my = DB.post_votes.find(v => v.post_id === p.id && v.user_id === ME.id);
-  if (value === 'akkoord') return act(() => store.upsert('post_votes', { post_id: p.id, user_id: ME.id, value, comment: '' }, ['post_id', 'user_id']), 'Akkoord gegeven');
+function postFormType(d) { d.querySelectorAll('.chipset label.chip').forEach(l => l.setAttribute('aria-pressed', l.querySelector('input').checked)); const t = (d.querySelector('[name=type]:checked') || d.querySelector('[name=type]'))?.value || 'post'; d.querySelectorAll('[data-for]').forEach(x => x.hidden = !x.dataset.for.split(' ').includes(t)); const td = d.querySelector('#typeDesc'); if (td) td.textContent = CTYPES[t].desc; }
+async function removeVotes(postId, phase) { for (const v of DB.post_votes.filter(v => v.post_id === postId && (v.phase || 'inhoud') === phase)) await store.remove('post_votes', v.id); }
+function voteSheet(p, value, phase = 'inhoud') {
+  const my = pvotes(p, phase).find(v => v.user_id === ME.id), keys = ['post_id', 'phase', 'user_id'];
+  if (value === 'akkoord') return act(() => store.upsert('post_votes', { post_id: p.id, phase, user_id: ME.id, value, comment: '' }, keys), 'Akkoord gegeven');
   sheet({
-    title: 'Bezwaar maken', submit: 'Bezwaar plaatsen',
-    body: `<label class="field"><span>Wat moet er anders?</span><textarea name="comment" placeholder="Bijv. voeg een Bijbeltekst toe bij slide 3.">${esc(my?.value === 'bezwaar' ? my.comment : '')}</textarea><small>Zolang er bezwaar is, wordt het voorstel niet goedgekeurd.</small></label>`,
-    onSubmit: async (fd, d) => { const comment = fd.get('comment').trim(); if (!comment) return fieldErr(d, 'comment', 'Schrijf kort wat er beter moet.'); await store.upsert('post_votes', { post_id: p.id, user_id: ME.id, value: 'bezwaar', comment }, ['post_id', 'user_id']); toast('Bezwaar geplaatst'); }
+    title: phase === 'ontwerp' ? 'Bezwaar op het ontwerp' : 'Bezwaar maken', submit: 'Bezwaar plaatsen',
+    body: `<label class="field"><span>Wat moet er anders?</span><textarea name="comment" placeholder="${phase === 'ontwerp' ? 'Bijv. de kop op slide 2 is slecht leesbaar.' : 'Bijv. voeg een Bijbeltekst toe bij slide 3.'}">${esc(my?.value === 'bezwaar' ? my.comment : '')}</textarea><small>Zolang er bezwaar is, gaat het niet verder.</small></label>`,
+    onSubmit: async (fd, d) => { const comment = fd.get('comment').trim(); if (!comment) return fieldErr(d, 'comment', 'Schrijf kort wat er beter moet.'); await store.upsert('post_votes', { post_id: p.id, phase, user_id: ME.id, value: 'bezwaar', comment }, keys); toast('Bezwaar geplaatst'); }
   });
 }
+
+/* ---------- ontwerpen: de Brandmaker in het dashboard ---------- */
+const BM = { frame: null, ready: false, loadedFor: null };
+function bmFrame() {
+  if (BM.frame) return BM.frame;
+  const f = document.createElement('iframe'); f.className = 'bm-frame'; f.title = 'V!CTOR YOUTH Brandmaker'; f.src = 'brandmaker.html';
+  f.setAttribute('allow', 'clipboard-write');
+  $('#bmHost').append(f); BM.frame = f; return f;
+}
+function bmPayload(p) {
+  const t = ctype(p), theme = BM_THEME[p.label] || p.label || 'algemeen';
+  if (t === 'reel') return { app: 'thumbnailmaker', payload: { theme, title: p.title } };
+  return { app: CTYPES[t].bm, payload: { theme, slides: bmSlides(p) } };
+}
+function bmLoad(p, force) {
+  if (!p || (!force && BM.loadedFor === p.id)) return;
+  if (!BM.ready) { BM.pending = p.id; return; }
+  const { app, payload } = bmPayload(p); BM.frame.contentWindow.postMessage({ vyType: 'bm-load', app, payload }, '*'); BM.loadedFor = p.id; BM.pending = null;
+}
+VIEWS.ontwerpen = id => {
+  const p = id && DB.posts.find(x => x.id === id);
+  const job = p && can.design(p) ? p : null;
+  return {
+    title: 'Ontwerpen', design: true,
+    html: job ? `<div class="job"><span class="job-i">${ICON.brush}</span><span class="main-t"><small>Je ontwerpt voor</small><b>${typeChip(job)} ${esc(job.title)}</b></span><span class="job-t">Wat je exporteert, wordt bij dit item bewaard (${plural(filesOf(job).length, 'afbeelding', 'afbeeldingen')} nu).</span><span class="spacer"></span><button class="btn sm plain" data-act="bmreload" data-id="${job.id}">Tekst opnieuw laden</button><a class="btn sm primary" href="#/uitleg/${job.id}">Klaar</a></div>`
+      : `<div class="job free"><span class="job-i">${ICON.brush}</span><span class="main-t"><b>Vrij ontwerpen</b><small>Exports worden gedownload. Ontwerp je voor een post? Open de Brandmaker vanaf die post, dan komt alles daar te staan.</small></span></div>`,
+    after: () => { bmFrame(); if (job) bmLoad(job); else BM.loadedFor = null; }
+  };
+};
+// minimale ZIP-lezer (de Brandmaker maakt ongecomprimeerde ZIP's)
+async function unzipStore(blob) {
+  const b = new Uint8Array(await blob.arrayBuffer()), dv = new DataView(b.buffer), out = []; let i = 0;
+  while (i + 30 <= b.length && dv.getUint32(i, true) === 0x04034b50) {
+    const method = dv.getUint16(i + 8, true), size = dv.getUint32(i + 18, true), nl = dv.getUint16(i + 26, true), xl = dv.getUint16(i + 28, true);
+    const name = new TextDecoder().decode(b.subarray(i + 30, i + 30 + nl)), start = i + 30 + nl + xl;
+    if (method !== 0) throw new Error('zip');
+    out.push({ name, blob: new Blob([b.subarray(start, start + size)], { type: /\.png$/i.test(name) ? 'image/png' : /\.jpe?g$/i.test(name) ? 'image/jpeg' : /\.(mp4|mov|webm)$/i.test(name) ? 'video/mp4' : 'application/octet-stream' }) });
+    i = start + size;
+  }
+  return out;
+}
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function bmSave(blob, name) {
+  const r = route(), p = r.page === 'ontwerpen' && r.id && DB.posts.find(x => x.id === r.id);
+  if (!p || !can.design(p)) { downloadBlob(blob, name); return 'ok'; }
+  let items = /\.zip$/i.test(name) ? await unzipStore(blob) : [{ name, blob }];
+  const skipped = items.filter(x => !/^image\//.test(x.blob.type)); items = items.filter(x => /^image\//.test(x.blob.type));
+  if (skipped.length) skipped.forEach(x => downloadBlob(x.blob, x.name));
+  if (!items.length) { toast(skipped.length ? 'Video gedownload. Bij het item bewaren we alleen afbeeldingen.' : 'Niets om te bewaren'); return 'ok'; }
+  toast(`${plural(items.length, 'afbeelding', 'afbeeldingen')} bewaren…`);
+  let files = filesOf(p).slice();
+  for (const it of items) {
+    if (it.blob.size > 10 * 1024 * 1024) { toast(`${it.name} is groter dan 10 MB en is gedownload.`); downloadBlob(it.blob, it.name); continue; }
+    const up = await store.uploadFile(new File([it.blob], it.name, { type: it.blob.type }), p.id, 'ontwerpen');
+    const old = files.find(f => f.name === it.name); if (old) delete THUMB[old.path];
+    files = files.filter(f => f.name !== it.name).concat({ path: up.path, name: it.name });
+  }
+  files.sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));
+  await store.update('posts', p.id, { files, files_by: ME.id, files_at: nowIso() });
+  if (pvotes(p, 'ontwerp').length) await removeVotes(p.id, 'ontwerp');
+  toast(`Bewaard bij “${p.title}”${ctype(p) !== 'reel' ? '. De crew kan nu stemmen.' : ''}`);
+  return 'ok';
+}
+addEventListener('message', async e => {
+  if (!BM.frame || e.source !== BM.frame.contentWindow || !e.data) return;
+  if (e.data.vyType === 'bm-ready') { BM.ready = true; BM.loadedFor = null; const r = route(); const p = r.page === 'ontwerpen' && r.id && DB.posts.find(x => x.id === r.id); if (p && can.design(p)) bmLoad(p, true); }
+  if (e.data.vyType === 'bm-save') { let result = 'ok'; try { result = await bmSave(e.data.blob, e.data.name); } catch (err) { result = 'error'; toast(err.message === 'zip' ? 'Deze ZIP kan ik niet lezen. Download de slides los.' : 'Bewaren mislukt: ' + err.message); } e.source.postMessage({ vyType: 'bm-saved', bmId: e.data.bmId, result }, '*'); }
+});
 
 /* ---------- evenementen ---------- */
 VIEWS.evenementen = id => id ? evtDetail(id) : evtList();
@@ -2134,7 +2344,8 @@ VIEWS.beheer = () => {
     </div></section>
     <section class="c6"><div class="group-h"><h3>Spelregels</h3></div><div class="group">
       <div class="li"><span class="main-t"><b>Melding figurantbalans</b><small>Iemand krijgt een melding onder ${Math.round(f * 100)}% van het gemiddelde</small></span><input type="range" min="0.4" max="0.95" step="0.05" value="${f}" data-act="drempel" aria-label="Drempel figurantbalans" style="width:120px"></div>
-      <div class="li"><span class="main-t"><b>Goedkeuring uitlegpost</b><small>Aantal keer akkoord nodig, zonder bezwaar</small></span><select class="input" data-act="akkoord" style="width:72px" aria-label="Akkoord nodig">${[2, 3, 4, 5].map(n => opt(n, n, Number(S('akkoordNodig')) === n)).join('')}</select></div>
+      <div class="li"><span class="main-t"><b>Goedkeuring inhoud</b><small>Posts en videoposts: aantal keer akkoord nodig, zonder bezwaar</small></span><select class="input" data-act="akkoord" style="width:72px" aria-label="Akkoord nodig voor inhoud">${[2, 3, 4, 5].map(n => opt(n, n, Number(S('akkoordNodig')) === n)).join('')}</select></div>
+      <div class="li"><span class="main-t"><b>Goedkeuring ontwerp</b><small>Aantal keer akkoord nodig op het ontwerp, zonder bezwaar</small></span><select class="input" data-act="ontwerpnodig" style="width:72px" aria-label="Akkoord nodig voor ontwerp">${[1, 2, 3, 4, 5].map(n => opt(n, n, Number(S('ontwerpNodig')) === n)).join('')}</select></div>
     </div>
     <div class="group-h"><h3>Accounts</h3><button data-act="newmember">Nieuw crewlid</button></div><div class="group">
       ${ms.map(m => `<div class="li">${av(m.id, 'sm')}<span class="main-t"><b>${esc(m.name)}</b><small>${esc(m.username)}${m.must_change_pw ? ' · moet nieuw wachtwoord kiezen' : ''}</small></span>${can.manageAccount(m) ? `<button class="btn sm" data-act="pwmember" data-id="${m.id}">Wachtwoord</button>${m.id !== ME.id && !(m.roles || []).includes('admin') ? `<button class="icon-btn" data-act="delmember" data-id="${m.id}" aria-label="${esc(m.name)} verwijderen">${ICON.trash}</button>` : ''}` : '<small style="color:var(--text3)">Alleen hoofdbeheer</small>'}</div>`).join('')}
@@ -2216,28 +2427,29 @@ VIEWS.statistieken = () => {
   const rows = members().map(m => {
     const con = DB.concepts.filter(c => inP(c) && (c.created_by === m.id || (c.authors || []).includes(m.id))).length;
     const pos = DB.posts.filter(p => inP(p) && p.created_by === m.id).length;
+    const ont = DB.posts.filter(p => p.files_by === m.id && (p.files_at || '') >= from).length;
     const rea = DB.concept_reactions.filter(r => inP(r) && r.user_id === m.id).length + DB.post_votes.filter(v => inP(v) && v.user_id === m.id).length;
     const fig = DB.concept_signups.filter(s => inP(s) && s.user_id === m.id).length;
     const age = DB.events.filter(e => inP(e) && e.created_by === m.id).length;
     const evn = DB.evenementen.filter(e => inP(e) && (e.created_by === m.id || (e.organizers || []).includes(m.id))).length + DB.evenement_taken.filter(t => t.owner === m.id && t.done && (t.done_at || t.created_at) >= from).length + DB.evenement_helpers.filter(h => inP(h) && h.user_id === m.id).length;
     const att = pastOcc.length ? pastOcc.filter(o => DB.rsvps.some(r => r.event_id === o.ev.id && r.occ === o.date && r.user_id === m.id && r.status === 'ja')).length / pastOcc.length : null;
     const last = [...DB.concepts.filter(c => c.created_by === m.id), ...DB.posts.filter(p => p.created_by === m.id), ...DB.concept_reactions.filter(r => r.user_id === m.id), ...DB.post_votes.filter(v => v.user_id === m.id), ...DB.concept_signups.filter(s => s.user_id === m.id), ...DB.events.filter(e => e.created_by === m.id), ...DB.rsvps.filter(r => r.user_id === m.id)].map(x => x.created_at).sort().at(-1);
-    return { m, con, pos, rea, fig, age, evn, att, last, total: con + pos + rea + fig + age + evn };
+    return { m, con, pos, ont, rea, fig, age, evn, att, last, total: con + pos + ont + rea + fig + age + evn };
   }).sort((a, b) => b.total - a.total);
   const max = Math.max(1, ...rows.map(r => r.total)), sum = k => rows.reduce((a, r) => a + r[k], 0);
-  const approved = DB.posts.filter(p => inP(p) && ['goedgekeurd', 'geplaatst'].includes(postStatus(p).key)).length;
+  const approved = DB.posts.filter(p => inP(p) && ['klaar', 'gepland', 'geplaatst'].includes(postStatus(p).key)).length;
   const attAvg = rows.filter(r => r.att != null); const attPct = attAvg.length ? Math.round(attAvg.reduce((a, r) => a + r.att, 0) / attAvg.length * 100) : null;
   return {
     title: 'Productiviteit',
     html: `${ph('Productiviteit', 'Alleen jij ziet dit scherm. Gebruik het om te zien wie wat oppakt, niet om af te rekenen.', `<div class="seg" role="group" aria-label="Periode">${[[30, '30 dagen'], [90, '90 dagen'], [0, 'Alles']].map(([k, l]) => `<button data-act="statp" data-v="${k}" aria-pressed="${UI.statP === k}">${l}</button>`).join('')}</div>`)}
     <div class="kpis"><div class="kpi"><span>Concepten</span><b>${DB.concepts.filter(inP).length}</b><small>${DB.concepts.filter(c => inP(c) && c.status !== 'schets').length} definitief of verder</small></div>
-      <div class="kpi"><span>Uitlegposts goedgekeurd</span><b>${approved}</b><small>van ${DB.posts.filter(inP).length} voorstellen</small></div>
+      <div class="kpi"><span>Content klaar of geplaatst</span><b>${approved}</b><small>van ${DB.posts.filter(inP).length} items</small></div>
       <div class="kpi"><span>Figurantbeurten</span><b>${sum('fig')}</b></div><div class="kpi"><span>Reacties en stemmen</span><b>${sum('rea')}</b></div>
       <div class="kpi"><span>Opkomst vergaderingen en draaidagen</span><b>${attPct == null ? '—' : attPct + '%'}</b><small>${plural(pastOcc.length, 'bijeenkomst', 'bijeenkomsten')}</small></div></div>
-    <div class="group"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Crewlid</th><th class="num">Concepten</th><th class="num">Uitlegposts</th><th class="num">Reacties</th><th class="num">Figurant</th><th class="num">Agenda</th><th class="num" title="Georganiseerd, taken afgerond en helperbeurten">Evenementen</th><th class="num">Opkomst</th><th>Bijdragen</th><th>Laatst actief</th></tr></thead><tbody>
-    ${rows.map(r => `<tr><td><span class="who">${av(r.m.id, 'sm')}${esc(r.m.name)}</span></td><td class="num">${r.con}</td><td class="num">${r.pos}</td><td class="num">${r.rea}</td><td class="num">${r.fig}</td><td class="num">${r.age}</td><td class="num">${r.evn}</td><td class="num">${r.att == null ? '—' : Math.round(r.att * 100) + '%'}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar-mini" style="flex:1"><i style="width:${r.total / max * 100}%"></i></div><b style="font-variant-numeric:tabular-nums;width:24px;text-align:right">${r.total}</b></div></td><td style="color:var(--text2);white-space:nowrap">${ago(r.last)}</td></tr>`).join('')}
+    <div class="group"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Crewlid</th><th class="num">Concepten</th><th class="num">Content</th><th class="num" title="Items waarvoor iemand het ontwerp maakte">Ontwerp</th><th class="num">Reacties</th><th class="num">Figurant</th><th class="num">Agenda</th><th class="num" title="Georganiseerd, taken afgerond en helperbeurten">Evenementen</th><th class="num">Opkomst</th><th>Bijdragen</th><th>Laatst actief</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><span class="who">${av(r.m.id, 'sm')}${esc(r.m.name)}</span></td><td class="num">${r.con}</td><td class="num">${r.pos}</td><td class="num">${r.ont}</td><td class="num">${r.rea}</td><td class="num">${r.fig}</td><td class="num">${r.age}</td><td class="num">${r.evn}</td><td class="num">${r.att == null ? '—' : Math.round(r.att * 100) + '%'}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar-mini" style="flex:1"><i style="width:${r.total / max * 100}%"></i></div><b style="font-variant-numeric:tabular-nums;width:24px;text-align:right">${r.total}</b></div></td><td style="color:var(--text2);white-space:nowrap">${ago(r.last)}</td></tr>`).join('')}
     </tbody></table></div></div>
-    <p style="color:var(--text3);font-size:12px;margin:0">Bijdragen = concepten + uitlegposts + reacties en stemmen + figurantbeurten + agenda-items + evenementen (georganiseerd, taken afgerond, keren geholpen). Opkomst telt “Ja” bij vergaderingen en draaidagen in de gekozen periode.</p>`
+    <p style="color:var(--text3);font-size:12px;margin:0">Bijdragen = concepten + content + ontwerpen + reacties en stemmen + figurantbeurten + agenda-items + evenementen (georganiseerd, taken afgerond, keren geholpen). Opkomst telt “Ja” bij vergaderingen en draaidagen in de gekozen periode.</p>`
   };
 };
 
@@ -2278,7 +2490,7 @@ const ACT = {
   notif: el => { const x = $('.pop.bell')._n[+el.dataset.i]; closePops(); openNotif(x); },
   notifk: el => openNotif(notifications().find(x => x.key === el.dataset.k)),
   sres: el => { const x = $('.search-pop')._r[+el.dataset.i]; closePops(); $('#q').value = ''; if (x.ev) { const e = DB.events.find(z => z.id === x.ev); const nx = occurrences(e, today(), '2100-01-01')[0] || e.date; eventDetail(e.id, nx); } else go(x.h); },
-  newev: () => eventSheet(null), ev: (el, e) => { e.preventDefault(); const dlg = el.closest('dialog'); if (dlg) { dlg.close(); dlg.remove(); } if (el.dataset.id.startsWith('evt-')) return go('evenementen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pko-')) return go('planning/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('vgo-')) return go('vergaderingen/' + el.dataset.id.slice(4)); eventDetail(el.dataset.id, el.dataset.date); },
+  newev: () => eventSheet(null), ev: (el, e) => { e.preventDefault(); const dlg = el.closest('dialog'); if (dlg) { dlg.close(); dlg.remove(); } if (el.dataset.id.startsWith('evt-')) return go('evenementen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pko-')) return go('planning/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('vgo-')) return go('vergaderingen/' + el.dataset.id.slice(4)); if (el.dataset.id.startsWith('pst-')) return go('uitleg/' + el.dataset.id.slice(4)); eventDetail(el.dataset.id, el.dataset.date); },
   day: el => dayList(el.dataset.date), daylist: (el, e) => { e.stopPropagation(); dayList(el.dataset.date); },
   calview: el => { UI.cal = el.dataset.v; saveUI(); render(); },
   calprev: () => { const d = pd(UI.calCursor); UI.calCursor = iso(UI.cal === 'maand' ? new Date(d.getFullYear(), d.getMonth() - 1, 1, 12) : addDays(d, UI.cal === 'week' ? -7 : -30)); render(); },
@@ -2295,10 +2507,17 @@ const ACT = {
   unsign: el => { const s = DB.concept_signups.find(x => x.concept_id === el.dataset.id && x.user_id === ME.id); if (s) act(() => store.remove('concept_signups', s.id), 'Afgemeld'); },
   newpost: () => postSheet(null), editpost: el => postSheet(DB.posts.find(p => p.id === el.dataset.id)),
   pfilter: el => { UI.pFilter = el.dataset.v; render(); },
-  vote: el => voteSheet(DB.posts.find(p => p.id === el.dataset.id), el.dataset.v),
-  unvote: el => { const v = DB.post_votes.find(x => x.post_id === el.dataset.id && x.user_id === ME.id); if (v) act(() => store.remove('post_votes', v.id), 'Stem ingetrokken'); },
-  pstate: el => act(() => store.update('posts', el.dataset.id, { state: el.dataset.v }), { geplaatst: 'Gemarkeerd als geplaatst', ingetrokken: 'Voorstel ingetrokken', open: 'Opnieuw voorgelegd' }[el.dataset.v]),
-  delpost: el => { const p = DB.posts.find(x => x.id === el.dataset.id); confirmSheet('Voorstel verwijderen?', `“${esc(p.title)}” en alle stemmen verdwijnen.`, 'Verwijderen', async () => { await store.remove('posts', p.id); if (DEMO) await store.removeWhere('post_votes', 'post_id', p.id); toast('Verwijderd'); go('uitleg'); }); },
+  vote: el => voteSheet(DB.posts.find(p => p.id === el.dataset.id), el.dataset.v, el.dataset.phase || 'inhoud'),
+  ptype: el => { UI.pType = el.dataset.v; render(); },
+  reelready: el => act(() => store.update('posts', el.dataset.id, { reel_ready: el.dataset.v === '1' }), el.dataset.v === '1' ? 'Montage klaar' : 'Terug naar montage'),
+  bmreload: el => { const p = DB.posts.find(x => x.id === el.dataset.id); if (p) { bmLoad(p, true); toast('Tekst opnieuw geladen'); } },
+  newreel: el => { const c = DB.concepts.find(x => x.id === el.dataset.id); postSheet(null, { type: 'reel', title: c.title, label: c.label, concept_id: c.id }); },
+  openfile: async (el, e) => { e.preventDefault(); const p = DB.posts.find(x => x.id === el.dataset.id), f = filesOf(p)[+el.dataset.i]; try { const u = THUMB[f.path] || await store.fileUrl(f.path, 'ontwerpen'); window.open(u, '_blank', 'noopener'); } catch (err) { toast(err.message); } },
+  dlfiles: async el => { const p = DB.posts.find(x => x.id === el.dataset.id); toast('Downloaden…'); for (const f of filesOf(p)) { try { const u = THUMB[f.path] || await store.fileUrl(f.path, 'ontwerpen'); const b = await (await fetch(u)).blob(); downloadBlob(b, f.name); await new Promise(r => setTimeout(r, 300)); } catch (err) { toast('Downloaden mislukt: ' + err.message); break; } } },
+  delfile: el => { const p = DB.posts.find(x => x.id === el.dataset.id), f = filesOf(p)[+el.dataset.i]; confirmSheet('Afbeelding verwijderen?', `“${esc(f.name)}” verdwijnt bij dit item.`, 'Verwijderen', async () => { await store.update('posts', p.id, { files: filesOf(p).filter((_, i) => i !== +el.dataset.i) }); if (pvotes(p, 'ontwerp').length) await removeVotes(p.id, 'ontwerp'); toast('Verwijderd'); }); },
+  unvote: el => { const p = DB.posts.find(x => x.id === el.dataset.id), v = p && pvotes(p, el.dataset.phase || 'inhoud').find(x => x.user_id === ME.id); if (v) act(() => store.remove('post_votes', v.id), 'Stem ingetrokken'); },
+  pstate: el => act(() => store.update('posts', el.dataset.id, { state: el.dataset.v }), { geplaatst: 'Gemarkeerd als geplaatst', ingetrokken: 'Ingetrokken', open: 'Teruggezet' }[el.dataset.v]),
+  delpost: el => { const p = DB.posts.find(x => x.id === el.dataset.id); confirmSheet('Verwijderen?', `“${esc(p.title)}”, de stemmen en de ontwerpen verdwijnen.`, 'Verwijderen', async () => { await store.remove('posts', p.id); if (DEMO) await store.removeWhere('post_votes', 'post_id', p.id); toast('Verwijderd'); go('uitleg'); }); },
   newevt: () => evtSheet(null), editevt: el => evtSheet(DB.evenementen.find(e => e.id === el.dataset.id)),
   efilter: el => { UI.eFilter = el.dataset.v; render(); },
   evtplan: el => { const e = DB.evenementen.find(x => x.id === el.dataset.id); if (!e.date) { evtSheet({ ...e, status: 'gepland' }); return; } act(() => store.update('evenementen', e.id, { status: 'gepland' }), 'Ingepland. Het staat nu in de agenda'); },
@@ -2352,6 +2571,8 @@ const CHANGE = {
   drempel: el => act(() => store.update('settings', 'figurantDrempel', { value: Number(el.value) }, 'key')),
   taskdone: el => act(() => store.update('evenement_taken', el.dataset.id, { done: el.checked, done_at: el.checked ? nowIso() : null }), el.checked ? 'Afgevinkt' : ''),
   akkoord: el => act(() => store.update('settings', 'akkoordNodig', { value: Number(el.value) }, 'key'), 'Opgeslagen'),
+  ontwerpnodig: el => act(() => store.update('settings', 'ontwerpNodig', { value: Number(el.value) }, 'key'), 'Opgeslagen'),
+  pubdate: el => act(() => store.update('posts', el.dataset.id, { publish_date: el.value || null }), el.value ? 'Postdatum: ' + fmtDay(el.value) : 'Postdatum gewist'),
 };
 function openNotif(x) { if (!x) return; if (x.open) eventDetail(x.open.ev, x.open.date); else if (x.page) go(x.page); }
 
