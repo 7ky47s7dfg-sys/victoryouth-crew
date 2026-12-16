@@ -661,6 +661,44 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 .xmas-hint .btn:hover{background:rgba(255,255,255,.22)}
 .xmas-hint .icon-btn{color:#fff}
 
+/* ---------- Viccie ---------- */
+.vic-btn{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:#7b5cff;display:grid;place-items:center;cursor:pointer;z-index:90;box-shadow:0 8px 24px rgba(60,30,160,.35);animation:vicbob 3.4s ease-in-out infinite}
+.vic-btn:hover{background:#6a4bf0}.vic-btn.on{animation:none}
+.vic-btn.wiggle .vic-svg{animation:vicwig .6s ease-in-out}
+.vic-svg .vic-eyes{transform-box:fill-box;transform-origin:center;animation:vicblink 5s infinite}
+.vic-svg.talk{animation:vicwig 1s ease-in-out infinite}
+@keyframes vicbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes vicblink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
+@keyframes vicwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.vic-panel{position:fixed;right:20px;bottom:calc(92px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));height:min(580px,calc(100dvh - 130px));background:var(--surface);border-radius:18px;box-shadow:var(--sh3);display:flex;flex-direction:column;overflow:hidden;z-index:91}
+.vic-panel[hidden]{display:none}
+.vic-h{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;background:#7b5cff;color:#fff}
+.vic-h div{display:flex;flex-direction:column;line-height:1.2}.vic-h b{font:400 20px var(--brand);letter-spacing:.5px}.vic-h small{opacity:.85}
+.vic-h .icon-btn{color:#fff}.vic-h .spacer{flex:1}
+.vic-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.vic-m{display:flex;gap:8px;align-items:flex-end;max-width:92%}.vic-m.me{align-self:flex-end}
+.vic-m.bot .vic-svg{flex:none;background:#7b5cff;border-radius:50%;padding:3px;box-sizing:content-box}
+.vic-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vic-b{background:var(--raised);padding:8px 12px;border-radius:14px 14px 14px 4px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.vic-m.me .vic-b{background:var(--accent);color:var(--on-accent);border-radius:14px 14px 4px 14px}
+.vic-b.err{color:var(--red)}
+.vic-b.dots{display:flex;gap:4px;padding:12px}.vic-b.dots i{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:vicdot 1s infinite}.vic-b.dots i:nth-child(2){animation-delay:.15s}.vic-b.dots i:nth-child(3){animation-delay:.3s}
+@keyframes vicdot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.vic-card{border:1px solid var(--sep-strong);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.vic-card em{font-style:normal;color:var(--green);display:flex;align-items:center;gap:4px}.vic-card em svg{width:14px;height:14px}
+.vic-card.skip em{color:var(--text3)}.vic-acts{display:flex;gap:6px}
+.vic-go{align-self:flex-start}.vic-go svg{width:14px;height:14px}
+.vic-hi{margin:auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px}
+.vic-hi .vic-svg{background:#7b5cff;border-radius:50%;padding:12px;box-sizing:content-box}.vic-hi b{font-size:16px}.vic-hi p{margin:0;color:var(--text2)}
+.vic-sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.vic-sugg button{border:1px solid var(--sep-strong);background:none;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px}.vic-sugg button:hover{background:var(--hover)}
+.vic-in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--sep)}
+.vic-in textarea{flex:1;resize:none;border:1px solid var(--sep-strong);border-radius:12px;padding:8px 10px;background:var(--raised);font-size:15px;max-height:120px}
+.vic-left{display:block;text-align:center;color:var(--text3);padding:0 0 8px}
+.design-mode .vic-btn{display:none}
+@media (max-width:520px){.vic-panel{right:8px;left:8px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom));height:calc(100dvh - 110px)}}
+@media (prefers-reduced-motion:reduce){.vic-btn,.vic-svg,.vic-svg .vic-eyes,.vic-b.dots i{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -865,6 +903,7 @@ function demoStore() {
     },
     async guestCreate(b) { return this.guestMake({ ...b, must: true }, true); },
     async pushCall() { return { ok: true, demo: true }; },
+    async aiCall(b) { await new Promise(r => setTimeout(r, 700)); return vicDemo(b); },
     async reload() { },
     async broadcast(b) {
       const act = mem.profiles.filter(p => p.active !== false && p.id !== ME.id), g = p => (p.roles || []).includes('gast');
@@ -927,6 +966,7 @@ function supaStore() {
     async adminCreate(b) { return (await this.adminCall({ action: 'create', ...b })).profile; },
     async reload(t) { const r = await sb.from(t).select('*'); if (r.error) fail(r.error); DB[t] = r.data; },
     async broadcast(b) { const r = await this.pushCall(b); await this.loadAll(); return r; },
+    async aiCall(body) { const { data, error } = await sb.functions.invoke('crew-ai', { body }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); } if (data && data.error) throw new Error(data.error); return data; },
     async pushCall(body) { const { data, error } = await sb.functions.invoke('crew-push', { body }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} throw new Error(m); } if (data && data.error) throw new Error(data.error); return data; },
     async register(b) {
       const { data, error } = await sb.functions.invoke('crew-admin', { body: { action: 'register', ...b } });
@@ -1397,7 +1437,7 @@ function renderShell() {
       <main class="content" id="content"></main>
       <div class="bm-host" id="bmHost"></div>
     </div>
-  </div><div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+  </div><div class="toast" id="toast" role="status" aria-live="polite"></div>${vicShell()}`;
   $('#q').addEventListener('input', e => searchPop(e.target.value));
   $('#q').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; closePops(); } });
 }
@@ -3336,7 +3376,174 @@ function endTour(silent) {
    Versies, updates en ideeën
    ============================================================ */
 // Nieuwste bovenaan. 'only' = alleen zichtbaar voor Stacik (hoofdbeheer). 'page' = krijgt een subtiel 'nieuw'-bolletje in het menu.
+/* ============================================================
+   Viccie: de chatassistent rechtsonder (praatwolkje)
+   Praat via de serverfunctie crew-ai met Claude. Acties komen terug als
+   voorstel; pas na Bevestigen voert de app ze uit met jouw eigen rechten.
+   ============================================================ */
+const VIC_SVG = (s, cls = '') => `<svg class="vic-svg ${cls}" width="${s}" height="${s}" viewBox="0 0 200 200" aria-hidden="true">
+  <path d="M40 30H160Q186 30 186 56V120Q186 146 160 146H86L50 178L58 146H40Q14 146 14 120V56Q14 30 40 30Z" fill="#fff"/>
+  <g class="vic-eyes"><path d="M62 86L74 74L86 86" fill="none" stroke="#0d0d0f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M114 86L126 74L138 86" fill="none" stroke="#0d0d0f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path class="vic-mouth" d="M84 104Q100 122 116 104Z" fill="#0d0d0f"/>
+  <circle cx="56" cy="106" r="8" fill="#7B5CFF"/><circle cx="144" cy="106" r="8" fill="#7B5CFF"/></svg>`;
+
+const VIC = { open: false, busy: false, msgs: [], over: null };
+try { Object.assign(VIC, { msgs: JSON.parse(sessionStorage.getItem('vy-vic') || '[]') }); } catch (e) {}
+const vicSave = () => { try { sessionStorage.setItem('vy-vic', JSON.stringify(VIC.msgs.slice(-30))); } catch (e) {} };
+
+const VIC_SUGG = () => can.guest()
+  ? ['Wanneer moet ik filmen?', 'Welke datums moet ik nog prikken?', 'Hoe werkt de groepschat?']
+  : ['Wat moet ik nog doen?', 'Wat staat er deze week?', 'Hoe werkt stemmen op content?', 'Zet de app op mijn beginscherm'];
+
+function vicShell() {
+  return `<div id="vic"><button class="vic-btn" id="vicBtn" data-act="vicopen" aria-label="Chat met Viccie" aria-expanded="false" aria-controls="vicPanel">${VIC_SVG(40)}</button>
+    <section class="vic-panel" id="vicPanel" role="dialog" aria-label="Chat met Viccie" hidden></section></div>`;
+}
+
+function vicRender() {
+  const p = $('#vicPanel'), b = $('#vicBtn'); if (!p || !b) return;
+  b.setAttribute('aria-expanded', VIC.open); b.classList.toggle('on', VIC.open);
+  p.hidden = !VIC.open; if (!VIC.open) return;
+  const first = (ME?.name || '').split(' ')[0];
+  const list = VIC.msgs.length ? VIC.msgs.map((m, i) => m.role === 'user'
+    ? `<div class="vic-m me"><div class="vic-b">${esc(m.content)}</div></div>`
+    : `<div class="vic-m bot">${VIC_SVG(26)}<div class="vic-col"><div class="vic-b${m.err ? ' err' : ''}">${vicText(m.content)}</div>${(m.acties || []).map((a, j) => vicCard(a, i, j)).join('')}</div></div>`).join('')
+    : `<div class="vic-hi">${VIC_SVG(64, 'big')}<b>Hoi ${esc(first)}! Ik ben Viccie.</b><p>Vraag me alles over de app. Ik kan ook dingen voor je regelen, zoals datums prikken of je aanmelden als figurant. Jij bevestigt altijd zelf.</p></div>`;
+  p.innerHTML = `<header class="vic-h">${VIC_SVG(32, VIC.busy ? 'talk' : '')}<div><b>Viccie</b><small>${VIC.busy ? 'is aan het typen…' : 'Je crewassistent'}</small></div><span class="spacer"></span>
+      ${VIC.msgs.length ? `<button class="icon-btn" data-act="vicnew" aria-label="Nieuw gesprek" title="Nieuw gesprek">${ICON.repeat}</button>` : ''}
+      <button class="icon-btn" data-act="vicclose" aria-label="Sluiten">${ICON.x}</button></header>
+    <div class="vic-list" id="vicList" aria-live="polite">${list}${VIC.busy ? `<div class="vic-m bot">${VIC_SVG(26, 'talk')}<div class="vic-b dots"><i></i><i></i><i></i></div></div>` : ''}</div>
+    ${!VIC.msgs.length ? `<div class="vic-sugg">${VIC_SUGG().map(s => `<button type="button" data-act="vicsug" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
+    <form class="vic-in" id="vicForm"><textarea name="t" rows="1" maxlength="1000" placeholder="Vraag Viccie iets" aria-label="Vraag Viccie iets"${VIC.busy ? ' disabled' : ''}></textarea><button class="btn primary sm" type="submit"${VIC.busy ? ' disabled' : ''}>Stuur</button></form>
+    ${VIC.over !== null && VIC.over <= 5 ? `<small class="vic-left">Nog ${plural(VIC.over, 'bericht', 'berichten')} vandaag</small>` : ''}`;
+  const l = $('#vicList'); if (l) l.scrollTop = l.scrollHeight;
+}
+// eenvoudige opmaak: **vet** en regels
+const vicText = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+
+const VIC_LABEL = {
+  datum_prikken: a => ({ t: a.omschrijving || 'Beschikbaarheid doorgeven', b: 'Doorgeven' }),
+  herinnering_draaidag: a => ({ t: a.omschrijving || (a.aan ? 'Herinnering aanzetten' : 'Herinnering uitzetten'), b: a.aan ? 'Aanzetten' : 'Uitzetten' }),
+  aanwezigheid: a => ({ t: a.omschrijving || 'Aanwezigheid doorgeven', b: 'Doorgeven' }),
+  figurant_aanmelden: a => ({ t: a.omschrijving || 'Aanmelden als figurant', b: 'Aanmelden' }),
+  figurant_afmelden: a => ({ t: a.omschrijving || 'Afmelden als figurant', b: 'Afmelden' }),
+  reageren_op_concept: a => ({ t: a.omschrijving || 'Reageren op het concept', b: 'Reactie openen' }),
+  stemmen_op_content: a => ({ t: a.omschrijving || 'Stemmen', b: 'Stem openen' }),
+  helpen_bij_evenement: a => ({ t: a.omschrijving || 'Helpen bij het evenement', b: 'Aanmelden' }),
+  taak_oppakken: a => ({ t: a.omschrijving || 'Taak oppakken', b: 'Oppakken' }),
+  agenda_item_maken: a => ({ t: `Agenda-item: ${a.titel || ''}${a.datum ? ' · ' + fmtDay(a.datum) : ''}`, b: 'Openen en controleren' }),
+  idee_indienen: a => ({ t: `Idee: “${a.tekst || ''}”`, b: 'Indienen' }),
+};
+function vicCard(a, i, j) {
+  if (a.name === 'open_pagina') return `<button class="btn sm vic-go" data-act="vicdo" data-i="${i}" data-j="${j}">${esc(a.input.label || 'Openen')} ${ICON.right}</button>`;
+  const f = VIC_LABEL[a.name]; if (!f) return '';
+  const l = f(a.input || {});
+  return `<div class="vic-card${a.done ? ' done' : ''}${a.skip ? ' skip' : ''}"><span>${esc(l.t)}</span>${a.done ? `<em>${ICON.check} ${esc(a.done)}</em>` : a.skip ? '<em>Niet gedaan</em>'
+    : `<div class="vic-acts"><button class="btn sm primary" data-act="vicdo" data-i="${i}" data-j="${j}">${esc(l.b)}</button><button class="btn sm plain" data-act="vicskip" data-i="${i}" data-j="${j}">Nee</button></div>`}</div>`;
+}
+
+// wat Viccie over jou mag weten: alleen wat je toch al in de app ziet
+function vicContext() {
+  const t = today(), end = iso(addDays(new Date(), 21)), r = route();
+  const ctx = { pagina: r.page + (r.id ? '/' + r.id : ''), functies: roleNames(ME) };
+  ctx.openstaand = notifications().filter(n => !String(n.key).startsWith('tip') && !String(n.key).startsWith('tour')).slice(0, 15).map(n => ({ wat: n.t, info: n.s, route: n.page || (n.open ? 'agenda' : undefined) }));
+  ctx.agenda = occList(t, end).filter(o => !String(o.ev.id).startsWith('pko-')).slice(0, 25).map(o => {
+    const mine = DB.rsvps.find(x => x.event_id === o.ev.id && x.occ === o.date && x.user_id === ME.id);
+    return { event_id: o.ev.id, titel: o.ev.title, type: typeOf(o.ev.type).name, datum: o.date, tijd: o.ev.all_day ? 'hele dag' : (o.ev.time_start || '') + (o.ev.time_end ? '-' + o.ev.time_end : ''), locatie: o.ev.location || undefined, aanwezigheid_vragen: !!typeOf(o.ev.type).rsvp, mijn_status: mine?.status };
+  });
+  const mijnPk = DB.prikkers.filter(p => p.status !== 'geannuleerd' && (DB.prikker_deelnemers.some(d => d.prikker_id === p.id && d.user_id === ME.id)));
+  ctx.mijn_groepjes = mijnPk.slice(0, 10).map(p => {
+    const ev = p.event_id && DB.events.find(e => e.id === p.event_id);
+    return { id: p.id, titel: p.title, status: p.status, mensen: peopleOfPk(p).map(nameOf),
+      draaidag: ev ? { datum: ev.date, tijd: ev.time_start || '', locatie: ev.location || '' } : undefined,
+      herinnering_1_uur: DB.herinneringen.some(h => h.prikker_id === p.id && h.user_id === ME.id),
+      opties: p.status === 'open' ? optsOf('prikker', p.id).map(o => ({ optie_id: o.id, datum: o.date, tijd: o.time_start || '', mijn_stem: votesOf('prikker', p.id).find(v => v.optie_id === o.id && v.user_id === ME.id)?.value || 'nog niet' })) : undefined };
+  });
+  if (can.guest()) return ctx;
+  ctx.vergaderingen = DB.vergaderingen.filter(v => v.status === 'open' || (v.status === 'vastgelegd' && (vgEvent(v)?.date || '') >= t)).slice(0, 6).map(v => ({ id: v.id, titel: v.title, status: v.status, datum: vgEvent(v)?.date,
+    opties: optsOf('vergadering', v.id).filter(o => v.status === 'open' || o.id === v.chosen_option).map(o => ({ optie_id: o.id, datum: o.date, tijd: o.time_start || '', mijn_stem: votesOf('vergadering', v.id).find(x => x.optie_id === o.id && x.user_id === ME.id)?.value || 'nog niet' })) }));
+  ctx.concepten = DB.concepts.filter(c => ['schets', 'definitief'].includes(c.status) && can.seeConcept(c)).slice(0, 15).map(c => ({ id: c.id, titel: c.title, status: c.status, label: labelOf(c.label)?.name, figuranten: conceptNeed(c).text,
+    rollen: c.cast_mode === 'rollen' ? (c.cast_roles || []).map(x => ({ rol_id: x.id, naam: x.name, bezet: signupsOf(c).some(s => s.role_id === x.id) })) : undefined,
+    ik_doe_mee: iJoined(c), mijn_reactie: reactionsOf(c).find(x => x.user_id === ME.id)?.value || 'nog niet', ik_ben_maker: c.created_by === ME.id || (c.authors || []).includes(ME.id) }));
+  ctx.content = DB.posts.filter(p => !['geplaatst', 'ingetrokken'].includes(p.state)).slice(0, 15).map(p => { const st = postStatus(p); return { id: p.id, titel: p.title, soort: CTYPES[ctype(p)].name, fase: st.key, postdatum: p.publish_date || undefined, ik_ben_maker: p.created_by === ME.id, ik_ontwierp: p.files_by === ME.id,
+    stem_inhoud: pvotes(p, 'inhoud').find(v => v.user_id === ME.id)?.value || 'nog niet', stem_ontwerp: pvotes(p, 'ontwerp').find(v => v.user_id === ME.id)?.value || 'nog niet' }; });
+  ctx.evenementen = DB.evenementen.filter(e => ['idee', 'gepland'].includes(e.status)).slice(0, 8).map(e => ({ id: e.id, titel: e.title, status: e.status, wanneer: evtWhen(e), helpers: evtNeed(e).text,
+    rollen: (e.helper_roles || []).map(x => ({ rol_id: x.id, naam: x.name, ik_help: helpersOf(e).some(h => h.role_id === x.id && h.user_id === ME.id) })),
+    open_taken: tasksOf(e).filter(k => !k.done).slice(0, 8).map(k => ({ taak_id: k.id, titel: k.title, van: k.owner ? nameOf(k.owner) : 'nog niemand' })) }));
+  ctx.crew = members().map(m => ({ naam: m.name, functies: roleNames(m) }));
+  return ctx;
+}
+
+async function vicAsk(text) {
+  text = String(text || '').trim(); if (!text || VIC.busy) return;
+  VIC.msgs.push({ role: 'user', content: text }); VIC.busy = true; vicSave(); vicRender();
+  // de geschiedenis gaat als platte tekst mee; voorstellen als korte notitie
+  const hist = VIC.msgs.slice(-12).map(m => ({ role: m.role, content: m.content + (m.acties || []).filter(a => a.name !== 'open_pagina').map(a => `\n[voorstel ${a.name}: ${a.done ? 'bevestigd' : a.skip ? 'afgewezen' : 'nog open'}]`).join('') }));
+  try {
+    const r = await store.aiCall({ messages: hist, context: vicContext() });
+    VIC.msgs.push({ role: 'assistant', content: r.text || '', acties: r.acties || [] }); if (typeof r.over === 'number') VIC.over = r.over;
+  } catch (e) { VIC.msgs.push({ role: 'assistant', content: e.message || 'Viccie kon even niet antwoorden.', err: true }); }
+  VIC.busy = false; vicSave(); vicRender();
+  const btn = $('#vicBtn'); if (btn) { btn.classList.remove('wiggle'); void btn.offsetWidth; btn.classList.add('wiggle'); }
+  setTimeout(() => $('#vicForm textarea')?.focus(), 30);
+}
+
+// voorstel uitvoeren na Bevestigen, met de gewone opslag (dus jouw eigen rechten)
+async function vicDo(i, j) {
+  const a = VIC.msgs[i]?.acties?.[j]; if (!a || a.done) return; const x = a.input || {};
+  const mark = msg => { a.done = msg; vicSave(); vicRender(); };
+  const close = () => { VIC.open = false; vicRender(); };
+  try {
+    switch (a.name) {
+      case 'open_pagina': { const route = String(x.route || '').replace(/^#?\/?/, ''); if (!/^[a-z]+(\/[\w-]+)?$/.test(route)) throw new Error('Die pagina ken ik niet.'); if (innerWidth <= 760) close(); go(route); return; }
+      case 'datum_prikken': { const k = PK[x.soort]; if (!k || !k.opts().some(o => o.id === x.optie_id && o[k.key] === x.eigenaar_id)) throw new Error('Die datumoptie kan ik niet vinden.'); await store.upsert(k.vt, { [k.key]: x.eigenaar_id, optie_id: x.optie_id, user_id: ME.id, value: x.waarde }, ['optie_id', 'user_id']); render(); return mark('Doorgegeven'); }
+      case 'herinnering_draaidag': { const h = DB.herinneringen.find(z => z.prikker_id === x.prikker_id && z.user_id === ME.id); if (x.aan && !h) await store.insert('herinneringen', { prikker_id: x.prikker_id, user_id: ME.id }); if (!x.aan && h) await store.remove('herinneringen', h.id); render(); return mark(x.aan ? 'Herinnering staat aan' : 'Herinnering staat uit'); }
+      case 'aanwezigheid': { if (!DB.events.some(e => e.id === x.event_id) || !/^\d{4}-\d\d-\d\d$/.test(x.datum || '')) throw new Error('Dat agenda-item kan ik niet vinden.'); await store.upsert('rsvps', { event_id: x.event_id, occ: x.datum, user_id: ME.id, status: x.status }, ['event_id', 'occ', 'user_id']); render(); return mark('Doorgegeven'); }
+      case 'figurant_aanmelden': { const c = DB.concepts.find(z => z.id === x.concept_id); if (!c) throw new Error('Dat concept kan ik niet vinden.'); await store.upsert('concept_signups', { concept_id: c.id, user_id: ME.id, role_id: x.rol_id || null }, ['concept_id', 'user_id']); render(); return mark('Je doet mee'); }
+      case 'figurant_afmelden': { const s = DB.concept_signups.find(z => z.concept_id === x.concept_id && z.user_id === ME.id); if (s) await store.remove('concept_signups', s.id); render(); return mark('Afgemeld'); }
+      case 'reageren_op_concept': { const c = DB.concepts.find(z => z.id === x.concept_id); if (!c) throw new Error('Dat concept kan ik niet vinden.'); close(); reactSheet(c, x.waarde); return mark('Reactievenster geopend'); }
+      case 'stemmen_op_content': { const p = DB.posts.find(z => z.id === x.post_id); if (!p) throw new Error('Dat item kan ik niet vinden.'); close(); voteSheet(p, x.waarde, x.fase || 'inhoud'); return mark('Stemvenster geopend'); }
+      case 'helpen_bij_evenement': { if (!DB.evenementen.some(e => e.id === x.evenement_id)) throw new Error('Dat evenement kan ik niet vinden.'); await store.insert('evenement_helpers', { evenement_id: x.evenement_id, user_id: ME.id, role_id: x.rol_id }); render(); return mark('Je helpt mee'); }
+      case 'taak_oppakken': { if (!DB.evenement_taken.some(k => k.id === x.taak_id)) throw new Error('Die taak kan ik niet vinden.'); await store.update('evenement_taken', x.taak_id, { owner: ME.id }); render(); return mark('Taak is van jou'); }
+      case 'agenda_item_maken': { close(); eventSheet(null, { title: x.titel || '', date: /^\d{4}-\d\d-\d\d$/.test(x.datum || '') ? x.datum : today(), type: x.type || 'overig', location: x.locatie || '' }); setTimeout(() => { const d = $('dialog[open]'); if (!d) return; const s = d.querySelector('[name=time_start]'), e = d.querySelector('[name=time_end]'), ad = d.querySelector('[name=all_day]'); if (x.tijd_start && s) { if (ad && ad.checked) ad.click(); s.value = x.tijd_start; } if (x.tijd_eind && e) e.value = x.tijd_eind; }, 60); return mark('Venster geopend'); }
+      case 'idee_indienen': { await store.insert('ideas', { created_by: ME.id, text: String(x.tekst || '').slice(0, 1000), status: 'nieuw' }); if (!DEMO) pushEvent('idee', ME.id); return mark('Ingediend bij Stacik'); }
+    }
+  } catch (e) { toast(e.message || 'Dat lukte niet.'); }
+}
+
+Object.assign(ACT, {
+  vicopen: () => { VIC.open = !VIC.open; vicRender(); if (VIC.open) setTimeout(() => $('#vicForm textarea')?.focus(), 50); },
+  vicclose: () => { VIC.open = false; vicRender(); $('#vicBtn')?.focus(); },
+  vicnew: () => { VIC.msgs = []; vicSave(); vicRender(); },
+  vicsug: el => vicAsk(el.dataset.v),
+  vicdo: el => vicDo(+el.dataset.i, +el.dataset.j),
+  vicskip: el => { const a = VIC.msgs[+el.dataset.i]?.acties?.[+el.dataset.j]; if (a) { a.skip = true; vicSave(); vicRender(); } },
+});
+document.addEventListener('submit', e => { if (e.target.id !== 'vicForm') return; e.preventDefault(); const t = e.target.t; const v = t.value; t.value = ''; vicAsk(v); });
+document.addEventListener('keydown', e => {
+  if (e.target.closest?.('#vicForm') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if (e.key === 'Escape' && VIC.open && !document.querySelector('dialog[open]')) { VIC.open = false; vicRender(); }
+});
+
+// demo: geen echte koppeling, wel een idee van hoe het werkt
+function vicDemo(body) {
+  const q = (body.messages.at(-1)?.content || '').toLowerCase(), c = body.context || {};
+  const open = c.openstaand || [];
+  if (/doen|open|taken|todo/.test(q)) {
+    const pk = (c.mijn_groepjes || []).find(p => (p.opties || []).some(o => o.mijn_stem === 'nog niet'));
+    const o = pk && pk.opties.find(o => o.mijn_stem === 'nog niet');
+    return { text: open.length ? `Er staan ${open.length} dingen voor je klaar. Bovenaan: **${open[0].wat}**.${o ? ` Zal ik alvast doorgeven dat je kunt op ${fmtDay(o.datum)} voor ${pk.titel}?` : ''}` : 'Je bent helemaal bij. Lekker bezig!',
+      acties: [...(o ? [{ id: 'd1', name: 'datum_prikken', input: { soort: 'prikker', eigenaar_id: pk.id, optie_id: o.id || o.optie_id, waarde: 'ja', omschrijving: `Kan op ${fmtDay(o.datum)} · ${pk.titel}` } }] : []), ...(open[0]?.route ? [{ id: 'd2', name: 'open_pagina', input: { route: open[0].route, label: 'Bekijk het' } }] : [])] };
+  }
+  if (/week|agenda|gepland/.test(q)) { const a = (c.agenda || []).slice(0, 3); return { text: a.length ? 'Dit staat er de komende tijd:\n' + a.map(x => `${fmtDay(x.datum)}: ${x.titel}`).join('\n') : 'Er staat de komende drie weken niets in de agenda.', acties: [{ id: 'd3', name: 'open_pagina', input: { route: 'agenda', label: 'Naar de agenda' } }] }; }
+  if (/beginscherm|app/.test(q)) return { text: 'Op de iPhone: open de site in Safari, tik op Delen en kies **Zet op beginscherm**. Op Android krijg je de vraag vanzelf, of je kiest in het menu **App installeren**.', acties: [{ id: 'd4', name: 'open_pagina', input: { route: 'account', label: 'Uitleg bij Account' } }] };
+  return { text: 'In de demo doe ik maar een beetje alsof. Live praat ik echt met Claude en weet ik alles van de app. Probeer eens “Wat moet ik nog doen?”', acties: [] };
+}
+
 const CHANGELOG = [
+  { v: '2.0', date: '2026-12-16', title: 'Maak kennis met Viccie', items: [
+    { t: 'Viccie, je crewassistent', d: 'Rechtsonder zit Viccie, het praatwolkje. Vraag hem alles over de app, wat er voor je openstaat of wat er deze week gepland is. Hij kan ook dingen voor je regelen, zoals datums prikken of je aanmelden als figurant. Jij bevestigt altijd zelf.' },
+    { t: 'Daglimiet', d: 'Iedereen heeft een aantal berichten per dag met Viccie. Gesprekken worden niet bewaard.', only: true } ] },
   { v: '1.9', date: '2026-12-16', title: 'Agenda op je telefoon', items: [
     { t: 'Zet VY Crew op je beginscherm', d: 'Op je telefoon krijg je een uitnodiging om de app op je beginscherm te zetten: sneller erin en nette meldingen.' },
     { t: 'Je eigen berichten ook ontvangen', d: 'Stuur je een bericht rond, dan krijg je het zelf ook als melding, zodat je ziet hoe het overkomt. Bij Account › Meldingen kun je ook je eigen acties laten melden.', only: true },
