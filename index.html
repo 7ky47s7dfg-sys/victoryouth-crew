@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-91HOOqtT5A7FDt77CcpF++blQ6dbMkbUGRe51xaZaRA=' 'sha256-3vohy1cs2lC2CgyIDCdLAzIcqLgTVu2T3NpAw0+jfxU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uavmklegzynufydnxubq.supabase.co; font-src 'self' data:; connect-src 'self' https://uavmklegzynufydnxubq.supabase.co wss://uavmklegzynufydnxubq.supabase.co; frame-src 'self' blob:; worker-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-91HOOqtT5A7FDt77CcpF++blQ6dbMkbUGRe51xaZaRA=' 'sha256-De87ZzTuZ7ZcFFFXKdqED6smG/164VVKUggoQTF8Mps='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uavmklegzynufydnxubq.supabase.co; font-src 'self' data:; connect-src 'self' https://uavmklegzynufydnxubq.supabase.co wss://uavmklegzynufydnxubq.supabase.co; frame-src 'self' blob:; worker-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -71,6 +71,12 @@ a{color:inherit}
 .login-card label{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:0 0 var(--s1)}
 .login-card input{width:100%;height:36px;border-radius:var(--r-s);border:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14);padding:0 var(--s3);margin-bottom:var(--s3);color:#fff;font-size:14px}
 .login-card input:focus{outline:2px solid #fff;outline-offset:0}
+.login-pk{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid rgba(255,255,255,.1);text-align:center}
+.login-pk p{margin:0 0 var(--s2);font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.72)}
+.login-pk p b{color:#fff}
+.login-card .pk-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:var(--r-m);background:#7b5cff;color:#fff;font:600 15px var(--font);cursor:pointer;box-shadow:0 6px 18px rgba(123,92,255,.35)}
+.login-card .pk-btn:hover{background:#6a4bf0}.login-card .pk-btn:disabled{opacity:.6}
+.login-card .pk-btn svg{width:20px;height:20px}
 .login-card .btn.primary{width:100%;height:38px;margin-top:var(--s2);background:#fff;color:#111;font-size:14px}
 .login-err{color:#ff8a80;font-size:12px;min-height:18px;margin:0 0 var(--s1)}
 .login-intro{margin:0 0 var(--s4);font-size:13px;line-height:1.5;color:rgba(255,255,255,.7);text-align:center}
@@ -797,6 +803,7 @@ const ICON = {
   star: I('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
   trash: I('<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'),
 };
+const ICON_FP = I('<path d="M12 11v3.5a6 6 0 0 1-1.2 3.6"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0v1.5c0 2.3-.6 4.4-1.7 6"/><path d="M5.6 15.5A10 10 0 0 0 6 12a6 6 0 0 1 9.7-4.7"/><path d="M18 10.2c.3.6.5 1.2.5 1.8 0 2.8-.5 5.4-1.4 7.6"/><path d="M4 9a9 9 0 0 1 14.8-3.6"/>');
 const typeIcon = t => ({ draaidag: ICON.film, upload: ICON.upload, vergadering: ICON.meet, evenement: ICON.star, optie: ICON.vote, post: ICON.post, feestdag: ICON.star })[t] || ICON.cal;
 
 /* ---------- instellingen ---------- */
@@ -919,6 +926,9 @@ function demoStore() {
     },
     async guestCreate(b) { return this.guestMake({ ...b, must: true }, true); },
     async pushCall() { return { ok: true, demo: true }; },
+    async passkeyLogin() { throw new Error('In de demo werken passkeys niet. Kies hieronder een persoon.'); },
+    async passkeyAdd() { throw new Error('In de demo werken passkeys niet.'); },
+    async passkeyList() { return []; }, async passkeyDel() {},
     async aiCall(b) { await new Promise(r => setTimeout(r, 700)); return vicDemo(b); },
     async reload() { },
     async broadcast(b) {
@@ -956,6 +966,10 @@ function supaStore() {
       if (error) throw new Error('Gebruikersnaam of wachtwoord klopt niet.'); return data.user.id;
     },
     async logout() { await sb.auth.signOut(); },
+    async passkeyLogin() { const { data, error } = await sb.auth.signInWithPasskey(); if (error) throw new Error(/abort|cancel|NotAllowed/i.test(error.message) ? 'Inloggen met passkey is afgebroken.' : 'Inloggen met passkey lukte niet. Heb je er al een toegevoegd bij Account?'); return (data.user || data.session?.user).id; },
+    async passkeyAdd() { const { error } = await sb.auth.registerPasskey(); if (error) throw new Error(/abort|cancel|NotAllowed/i.test(error.message) ? 'Toevoegen afgebroken.' : 'Passkey toevoegen lukte niet: ' + error.message); },
+    async passkeyList() { const { data, error } = await sb.auth.passkey.list(); if (error) throw new Error(error.message); return data?.passkeys || data || []; },
+    async passkeyDel(id) { const { error } = await sb.auth.passkey.delete({ passkeyId: id }); if (error) throw new Error(error.message); },
     async loadAll() {
       const res = await Promise.all(TABLES.map(t => sb.from(t).select('*')));
       res.forEach((r, i) => { if (r.error) fail(r.error); DB[TABLES[i]] = r.data; });
@@ -1317,6 +1331,7 @@ const evtSelect = (cur, name = 'evenement_id') => `<select name="${name}">${opt(
 function notifications() {
   const out = []; if (!ME) return out;
   out.push(...tourNotifs());
+  if (window.PublicKeyCredential && !DEMO && !lsGet('vy-pk')) out.push({ key: 'tip-pk', page: 'account', icon: ICON_FP, c: '#7b5cff', t: 'Log voortaan in met één tik', s: 'Voeg een passkey toe: inloggen met Face ID of je vingerafdruk' });
   if (needsInstall()) out.push({ key: 'tip-install', run: null, install: true, icon: ICON.post, c: '#d62828', t: 'Zet VY Crew op je beginscherm', s: 'Sneller in de omgeving en nette meldingen op je telefoon' });
   unreadMsgs().forEach(x => out.push({ key: 'msg-' + x.b.id, page: 'berichten', icon: ICON.bell, c: isLeiding(x.b.created_by) ? '#d62828' : undefined, t: x.b.title || `Bericht van ${nameOf(x.b.created_by)}`, s: x.b.body.length > 80 ? x.b.body.slice(0, 80) + '…' : x.b.body }));
   if (can.stats()) DB.ideas.filter(i => (i.status || 'nieuw') === 'nieuw').forEach(i => out.push({ key: 'idea-' + i.id, page: 'ideeen', icon: ICON.idea, c: '#d4a800', t: `Nieuw idee van ${nameOf(i.created_by)}`, s: i.text.length > 80 ? i.text.slice(0, 80) + '…' : i.text }));
@@ -2786,6 +2801,7 @@ VIEWS.account = () => ({
   <div class="grid"><section class="c6"><div class="group-h"><h3>Account</h3></div><div class="group">
     <div class="li"><span class="main-t"><small>Gebruikersnaam</small><b>${esc(ME.username)}</b></span></div>
     <button class="li with-icon" data-act="pw"><span class="ico">${ICON.key}</span><span class="main-t"><b>Wachtwoord wijzigen</b></span>${ICON.chev}</button>
+    ${window.PublicKeyCredential ? `<button class="li with-icon" data-act="passkeys"><span class="ico" style="color:#7b5cff">${ICON_FP}</span><span class="main-t"><b>Passkey</b><small>Inloggen met Face ID, Touch ID of je vingerafdruk</small></span>${ICON.chev}</button>` : ''}
     ${isGuest(ME) ? '' : `<button class="li with-icon" data-act="myphone"><span class="ico">${ICON_WA}</span><span class="main-t"><b>Telefoonnummer</b><small>${phoneOf(ME.id) ? esc(fmtPhone(phoneOf(ME.id))) : 'Nog niet ingevuld'}</small></span>${ICON.chev}</button>`}
   </div>
   <div class="group-h"><h3>Weergave</h3></div><div class="group"><div class="li"><span class="main-t"><b>Thema</b></span><div class="seg" role="group" aria-label="Thema">${[['systeem', 'Systeem'], ['licht', 'Licht'], ['donker', 'Donker']].map(([k, l]) => `<button data-act="theme" data-v="${k}" aria-pressed="${(UI.theme || 'systeem') === k}">${l}</button>`).join('')}</div></div></div>
@@ -2814,7 +2830,18 @@ function pwSheet(forced) {
 /* ============================================================
    Acties (één klikhandler)
    ============================================================ */
+async function passkeySheet() {
+  let list = []; try { list = await store.passkeyList(); if (list.length) lsSet('vy-pk', '1'); } catch (e) { }
+  const when = p => p.created_at ? fmtShort(String(p.created_at).slice(0, 10)) : '';
+  sheet({ title: 'Passkey', submit: 'Passkey toevoegen', cancel: 'Sluiten',
+    body: `<p style="margin:0 0 12px">Met een passkey log je in met Face ID, Touch ID, je vingerafdruk of de pincode van je apparaat. Geen wachtwoord meer typen, en hij werkt alleen op crew.victoryouth.nl, dus een nepsite kan hem niet stelen.</p>
+      ${list.length ? `<div class="group">${list.map(p => `<div class="li"><span class="main-t"><b>${esc(p.friendly_name || p.name || 'Passkey')}</b><small>Toegevoegd ${esc(when(p))}</small></span><button type="button" class="btn sm plain" data-pkdel="${esc(p.id)}">Verwijderen</button></div>`).join('')}</div>` : '<p style="color:var(--text2);margin:0">Je hebt nog geen passkey.</p>'}
+      <p style="color:var(--text2);margin:12px 0 0">Je wachtwoord blijft gewoon werken. Voeg op elk apparaat waar je inlogt een passkey toe, of gebruik er een die via iCloud of Google gedeeld wordt.</p>`,
+    onOpen: d => d.addEventListener('click', e => { const b = e.target.closest('[data-pkdel]'); if (!b) return; e.preventDefault(); store.passkeyDel(b.dataset.pkdel).then(() => { toast('Passkey verwijderd'); d.close(); d.remove(); passkeySheet(); }).catch(er => toast(er.message)); }),
+    onSubmit: async () => { await store.passkeyAdd(); lsSet('vy-pk', '1'); toast('Passkey toegevoegd. Voortaan log je in met één tik.'); } });
+}
 const ACT = {
+  passkeys: () => passkeySheet(),
   side: () => { if (innerWidth <= 760) $('#app').classList.toggle('side-open'); else { UI.side = !UI.side; $('#app').classList.toggle('side-closed', !UI.side); saveUI(); } },
   back: () => history.back(), fwd: () => history.forward(),
   bell: bellPop,
@@ -3559,6 +3586,7 @@ function vicDemo(body) {
 
 const CHANGELOG = [
   { v: '2.1', date: '2026-12-17', title: 'Veiliger', items: [
+    { t: 'Inloggen met een passkey', d: 'Log in met Face ID, Touch ID of je vingerafdruk. Voeg je passkey toe bij Account › Passkey en kies daarna op het inlogscherm Inloggen met passkey.' },
     { t: 'Extra beveiliging', d: 'Achter de schermen is de app beter beveiligd. Heb je de agenda in je telefoon gezet? Maak dan bij Agenda een nieuwe agendalink, want de oude werkt niet meer.' },
     { t: 'Wat er precies veranderd is', d: 'Agendacodes staan in een eigen tabel (niemand anders kan ze lezen, ook gasten niet). Herinneringen kunnen alleen nog door de server zelf worden gestart. Taken bij evenementen kan alleen de eigenaar, maker, organisator of beheer aanpassen. Ontwerpbestanden wissen kan alleen de uploader, maker, vormgever of beheer. De Supabase-bibliotheek zit in de app zelf (geen externe server meer), met een strikte beveiligingsregel (CSP) en bescherming tegen inbedden.', only: true } ] },
   { v: '2.0', date: '2026-12-16', title: 'Maak kennis met Viccie', items: [
@@ -3693,12 +3721,14 @@ function loginView(msg = '') {
       <label for="lp">Wachtwoord</label><input id="lp" name="p" type="password" autocomplete="current-password" required>
       <p class="login-err" id="le" role="alert">${esc(msg)}</p>
       <button class="btn primary" type="submit">Inloggen</button>
+      ${window.PublicKeyCredential ? `<div class="login-pk"><p><b>Sneller en veiliger:</b> log in met Face ID, Touch ID of je vingerafdruk.</p><button class="pk-btn" type="button" data-pk>${ICON_FP}Inloggen met passkey</button></div>` : ''}
       <p class="login-note">Gasten loggen in met hun telefoonnummer.</p>
       ${DEMO ? `<div class="demo-pick"><p>Demomodus: gegevens blijven in deze browser. Wachtwoord voor iedereen: <b>victor</b>.</p><div class="chips">${[['stacik', 'Stacik'], ['manuel', 'Manuel'], ['marit', 'Marit'], ['emma', 'Emma'], ['jonathan', 'Jonathan'], ['0612345678', 'Sanne (gast)']].map(([u, n]) => `<button type="button" data-u="${u}">${n}</button>`).join('')}</div><p style="margin-top:10px">Of probeer <a href="#aanmelden-${esc(S('gastCode'))}" data-reg style="color:#fff">de aanmeldlink voor gasten</a>.</p></div>` : ''}
     </form>`);
   const f = $('#lf');
   f.addEventListener('click', e => {
     const b = e.target.closest('[data-u]'); if (b) { f.u.value = b.dataset.u; f.p.value = 'victor'; f.requestSubmit(); }
+    const pk = e.target.closest('[data-pk]'); if (pk) { pk.disabled = true; $('#le').textContent = ''; store.passkeyLogin().then(start).catch(err => { $('#le').textContent = err.message; pk.disabled = false; }); }
     if (e.target.closest('[data-reg]')) { e.preventDefault(); location.hash = e.target.closest('[data-reg]').getAttribute('href'); registerView(S('gastCode')); }
   });
   f.addEventListener('submit', async e => {
