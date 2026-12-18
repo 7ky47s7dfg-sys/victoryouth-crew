@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-91HOOqtT5A7FDt77CcpF++blQ6dbMkbUGRe51xaZaRA=' 'sha256-De87ZzTuZ7ZcFFFXKdqED6smG/164VVKUggoQTF8Mps='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uavmklegzynufydnxubq.supabase.co; font-src 'self' data:; connect-src 'self' https://uavmklegzynufydnxubq.supabase.co wss://uavmklegzynufydnxubq.supabase.co; frame-src 'self' blob:; worker-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-91HOOqtT5A7FDt77CcpF++blQ6dbMkbUGRe51xaZaRA=' 'sha256-iCmfdSKHZyM80RhPhuGUwtARhmKvBAR1EvfgmIiVQ8Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uavmklegzynufydnxubq.supabase.co; font-src 'self' data:; connect-src 'self' https://uavmklegzynufydnxubq.supabase.co wss://uavmklegzynufydnxubq.supabase.co; frame-src 'self' blob:; worker-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -707,6 +707,28 @@ dialog.sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 48
 @media (max-width:520px){.vic-panel{right:8px;left:8px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom));height:calc(100dvh - 110px)}}
 @media (prefers-reduced-motion:reduce){.vic-btn,.vic-svg,.vic-svg .vic-eyes,.vic-b.dots i{animation:none!important}}
 
+/* ---------- 2.2: datumprikker-uitleg, slides, podcast ---------- */
+.linkish{background:none;border:0;padding:0;color:var(--accent-t,var(--accent));text-decoration:underline;cursor:pointer;font:inherit}
+.poll-steps{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:12px 8px;background:var(--raised);border-radius:var(--r-m)}
+.poll-steps>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--text2);min-width:0;white-space:nowrap}
+.poll-steps .vmark.leeg{box-shadow:inset 0 0 0 1.5px var(--sep-strong);border:1px dashed var(--text3);box-sizing:border-box}
+.poll-steps>svg{width:14px;height:14px;color:var(--text3)}
+.slide-ed{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.slide-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border-radius:var(--r-m);background:var(--raised);box-shadow:inset 0 0 0 .5px var(--sep-strong)}
+.slide-card .input{width:100%;box-sizing:border-box}
+.slide-card textarea{resize:vertical;min-height:52px}
+.slide-h{display:flex;align-items:center;gap:2px}.slide-h b{font-size:13px}.slide-h .spacer{flex:1}
+.slide-h .icon-btn{width:30px;height:30px}.slide-h .icon-btn:disabled{opacity:.3}
+.pod-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pod-card{background:var(--surface);border-radius:var(--r-l);padding:14px 16px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:10px}
+.pod-h{display:flex;align-items:center;gap:10px}.pod-h .main-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pod-h .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#398c7b;color:#fff;font-weight:600;flex:none}
+.pod-st{width:auto;max-width:150px;color:var(--c);font-weight:600}
+.pod-txt{margin:0;color:var(--text2);white-space:pre-line;line-height:1.5}
+.pod-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pod-f .spacer{flex:1}.pod-f small{color:var(--text3)}
+.pod-f .btn.on{background:#398c7b;color:#fff}
+.danger-t{color:var(--red)}
+
 </style>
 </head>
 <body>
@@ -739,7 +761,7 @@ const CFG = {
   appUrl: 'https://crew.victoryouth.nl/'  // het adres van het dashboard, voor links in WhatsApp-berichten
 };
 const DEMO = !CFG.url || !CFG.key;
-const TABLES = ['profiles','settings','events','rsvps','concepts','concept_reactions','concept_signups','posts','post_votes','transactions','evenementen','evenement_taken','evenement_helpers','evenement_reacties','gast_contact','prikkers','prikker_opties','prikker_deelnemers','prikker_stemmen','vergaderingen','vergader_opties','vergader_stemmen','ideas','chat_berichten','berichten','bericht_ontvangers','herinneringen','crew_contact','agenda_tokens'];
+const TABLES = ['profiles','settings','events','rsvps','concepts','concept_reactions','concept_signups','posts','post_votes','transactions','evenementen','evenement_taken','evenement_helpers','evenement_reacties','gast_contact','prikkers','prikker_opties','prikker_deelnemers','prikker_stemmen','vergaderingen','vergader_opties','vergader_stemmen','ideas','chat_berichten','berichten','bericht_ontvangers','herinneringen','crew_contact','agenda_tokens','podcast_gasten','podcast_likes'];
 const DB = {}; TABLES.forEach(t => DB[t] = []);
 let ME = null;
 
@@ -782,6 +804,9 @@ const ICON = {
   bell: I('<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
   search: I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
+  mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  up: I('<path d="M6 15l6-6 6 6"/>'),
+  down: I('<path d="M6 9l6 6 6-6"/>'),
   left: I('<path d="M15 5l-7 7 7 7"/>'),
   right: I('<path d="M9 5l7 7-7 7"/>'),
   side: I('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>'),
@@ -1439,7 +1464,7 @@ const labelSelect = (cur, allowNone = true) => `<select name="label">${allowNone
    ============================================================ */
 const PAGES = [
   { id: 'overzicht', name: 'Overzicht', icon: 'home' }, { id: 'agenda', name: 'Agenda', icon: 'cal' },
-  { group: 'Maken' }, { id: 'concepten', name: 'Concepten', icon: 'idea' }, { id: 'uitleg', name: 'Content', icon: 'post' }, { id: 'ontwerpen', name: 'Ontwerpen', icon: 'brush' }, { id: 'figuranten', name: 'Figuranten', icon: 'extra' }, { id: 'planning', name: 'Draaiplanning', icon: 'film' }, { id: 'evenementen', name: 'Evenementen', icon: 'star' },
+  { group: 'Maken' }, { id: 'concepten', name: 'Concepten', icon: 'idea' }, { id: 'uitleg', name: 'Content', icon: 'post' }, { id: 'podcast', name: 'Podcast', icon: 'mic' }, { id: 'ontwerpen', name: 'Ontwerpen', icon: 'brush' }, { id: 'figuranten', name: 'Figuranten', icon: 'extra' }, { id: 'planning', name: 'Draaiplanning', icon: 'film' }, { id: 'evenementen', name: 'Evenementen', icon: 'star' },
   { group: 'Crew' }, { id: 'berichten', name: 'Berichten', icon: 'bell' }, { id: 'vergaderingen', name: 'Vergaderingen', icon: 'meet' }, { id: 'kas', name: 'Kas', icon: 'kas' }, { id: 'crew', name: 'Crewleden', icon: 'crew' }, { id: 'gasten', name: 'Gasten', icon: 'user', show: () => can.productie() },
   { group: 'Beheer', show: () => can.beheer() }, { id: 'beheer', name: 'Functies en instellingen', icon: 'gear', show: () => can.beheer() }, { id: 'statistieken', name: 'Productiviteit', icon: 'stats', show: () => can.stats() }, { id: 'ideeen', name: 'Ideeën', icon: 'idea', show: () => can.stats() },
 ];
@@ -1500,9 +1525,11 @@ function render() {
   if (can.guest() && !['planning', 'account', 'berichten'].includes(r.page)) return go('planning');
   if (((page === 'statistieken' || page === 'ideeen') && !can.stats()) || (page === 'beheer' && !can.beheer()) || (page === 'gasten' && !can.productie())) return go('overzicht');
   const v = VIEWS[page](r.id, n);
-  const c = $('#content'), keep = lastPage === location.hash ? c.scrollTop : 0;
-  c.innerHTML = `<div class="page${lastPage === location.hash ? '' : ' intro'}">${v.html}</div>`;
+  const c = $('#content'), same = lastPage === location.hash, keep = same ? c.scrollTop : 0;
+  const hs = same ? [...c.querySelectorAll('.tbl-wrap')].map(x => x.scrollLeft) : [];
+  c.innerHTML = `<div class="page${same ? '' : ' intro'}">${v.html}</div>`;
   c.scrollTop = keep;
+  if (hs.length) c.querySelectorAll('.tbl-wrap').forEach((x, i) => { if (hs[i]) x.scrollLeft = hs[i]; });
   $('#app').classList.toggle('design-mode', !!v.design);
   if (!TS.cur) setTimeout(tourCheck, 300);
   $('#barTitle').textContent = v.title;
@@ -1510,9 +1537,18 @@ function render() {
   document.title = `${v.title} · V!CTOR YOUTH Crew`;
   lastPage = location.hash;
   v.after && v.after();
+  if (!TS.cur && !lsGet('vy-tip-poll') && c.querySelector('.poll .vbtn')) setTimeout(pollTip, 500);
   if (innerWidth <= 760) $('#app').classList.remove('side-open');
 }
 
+function pollTip() {
+  if (document.querySelector('dialog[open]') || TS.cur || lsGet('vy-tip-poll')) return; lsSet('vy-tip-poll', '1');
+  sheet({ title: 'Zo geef je door wanneer je kunt', submit: 'Duidelijk', cancel: '',
+    body: `<p style="margin:0 0 12px">Tik op <b>je eigen vakje</b> onder een datum. Elke tik zet het een stap verder:</p>
+      <div class="poll-steps"><span><span class="vmark leeg"></span>leeg</span>${ICON.right}<span><span class="vmark ja">${ICON.check}</span>kan</span>${ICON.right}<span><span class="vmark misschien"><b>?</b></span>misschien</span>${ICON.right}<span><span class="vmark nee">${ICON.x}</span>kan niet</span></div>
+      <p style="margin:12px 0 0;color:var(--text2)">Kan je niet? Tik dan nog een keer door tot je het rode kruisje ziet. Alles wordt meteen bewaard, je hoeft niets op te slaan. Scroll opzij voor meer datums.</p>`,
+    onSubmit: async () => {} });
+}
 function closePops() { $$('.pop').forEach(p => p.remove()); }
 function bellPop() {
   if ($('.pop.bell')) return closePops(); closePops();
@@ -2041,16 +2077,39 @@ function postSheet(p, preset = {}) {
       <div data-for="reel"><label class="field"><span>Hoort bij concept</span><select name="concept_id">${opt('', 'Geen')}${conceptOpts}</select></label>
         <label class="field"><span>Notities voor de montage</span><textarea name="reelbody" placeholder="Bijv. muziek, lengte, welke shots">${esc(ctype(p) === 'reel' ? p.body || '' : '')}</textarea></label></div>
       <div data-for="videopost"><label class="field"><span>Fragment uit de preek</span><textarea name="note" placeholder="Bijv. preek 14 december, 23:10 tot 24:05, over vergeving">${esc(p.note || '')}</textarea></label></div>
-      <div data-for="post videopost"><label class="field"><span>Tekst per slide</span><textarea class="script" name="body" placeholder="Wat is genade?&#10;---&#10;Iets krijgen wat je niet verdient.&#10;---&#10;Uit genade bent u gered.&#10;Bron: Efeziërs 2:8">${esc(ctype(p) !== 'reel' ? p.body || '' : '')}</textarea><small>Zet een regel met --- tussen de slides. Eerste regel van een slide is de kop, een regel met “Bron:” wordt de bron.</small></label></div>
+      <div data-for="post videopost"><div class="field"><span>Slides</span><div class="slide-ed" id="slideEd">${slideEdRows(ctype(p) !== 'reel' && p.body ? bmSlides(p) : [{ kop: '', tekst: '', bron: '' }])}</div>
+        <button type="button" class="btn sm" data-addslide>${ICON.plus} Slide toevoegen</button></div></div>
+      <div hidden><label class="field"><span>Tekst per slide</span><textarea class="script" name="body" placeholder="Wat is genade?&#10;---&#10;Iets krijgen wat je niet verdient.&#10;---&#10;Uit genade bent u gered.&#10;Bron: Efeziërs 2:8">${esc(ctype(p) !== 'reel' ? p.body || '' : '')}</textarea><small>Zet een regel met --- tussen de slides. Eerste regel van een slide is de kop, een regel met “Bron:” wordt de bron.</small></label></div>
       ${hasVotes ? '<div class="notice" style="--c:var(--amber);margin:0"><div><b>Stemmen worden gewist</b><p>Pas je de tekst aan, dan stemt iedereen opnieuw over de inhoud.</p></div></div>' : ''}`,
-    onOpen: d => { d.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', () => postFormType(d))); postFormType(d); },
+    onOpen: d => { d.querySelectorAll('[name=type]').forEach(r => r.addEventListener('change', () => postFormType(d))); postFormType(d); bindSlideEd(d); },
     onSubmit: async (fd, d) => {
-      const type = fd.get('type'), title = fd.get('title').trim(), body = (type === 'reel' ? fd.get('reelbody') : fd.get('body')).trim();
-      if (!title) return fieldErr(d, 'title', 'Geef het een titel.'); if (type !== 'reel' && !body) return fieldErr(d, 'body', 'Schrijf de tekst voor de slides.');
+      const type = fd.get('type'), title = fd.get('title').trim(), body = (type === 'reel' ? fd.get('reelbody') : slideEdBody(d)).trim();
+      if (!title) return fieldErr(d, 'title', 'Geef het een titel.'); if (type !== 'reel' && !body) { toast('Vul minstens één slide in.'); d.querySelector('#slideEd input')?.focus(); return false; }
       const row = { type, title, body, label: fd.get('label') || null, publish_date: fd.get('publish_date') || null, concept_id: type === 'reel' ? fd.get('concept_id') || null : p.concept_id || null, note: type === 'videopost' ? fd.get('note').trim() : '' };
       if (isNew) { const n = await store.insert('posts', { ...row, state: 'open', files: [], created_by: ME.id }); if (type !== 'reel') pushEvent('post', n.id); toast(type === 'reel' ? 'Reel staat klaar' : 'Voorgelegd aan de crew'); go('uitleg/' + n.id); }
       else { const changed = body !== (p.body || '') || row.note !== (p.note || ''); await store.update('posts', p.id, row); if (hasVotes && changed) await removeVotes(p.id, 'inhoud'); toast('Aangepast'); }
     }
+  });
+}
+// slide-editor: per slide een kop, tekst en bron; bewaard in het vertrouwde formaat met ---
+function slideEdRows(list) {
+  return list.map((s, i) => `<div class="slide-card" data-i="${i}"><div class="slide-h"><b>Slide ${i + 1}</b><span class="spacer"></span>
+    <button type="button" class="icon-btn" data-slmove="-1" aria-label="Slide ${i + 1} omhoog"${i ? '' : ' disabled'}>${ICON.up || '↑'}</button><button type="button" class="icon-btn" data-slmove="1" aria-label="Slide ${i + 1} omlaag"${i < list.length - 1 ? '' : ' disabled'}>${ICON.down || '↓'}</button>
+    <button type="button" class="icon-btn" data-sldel aria-label="Slide ${i + 1} verwijderen"${list.length > 1 ? '' : ' disabled'}>${ICON.trash || ICON.x}</button></div>
+    <input class="input" data-k="kop" value="${esc(s.kop)}" placeholder="${i ? 'Kop (mag leeg)' : 'Kop, bijv. Wat is genade?'}" aria-label="Kop slide ${i + 1}" maxlength="90">
+    <textarea class="input" data-k="tekst" rows="2" placeholder="${i ? 'Tekst, bijv. Iets krijgen wat je niet verdient.' : 'Tekst (mag leeg)'}" aria-label="Tekst slide ${i + 1}">${esc(s.tekst)}</textarea>
+    <input class="input" data-k="bron" value="${esc((s.bron || '').replace(/^bron:\s*/i, ''))}" placeholder="Bron (mag leeg), bijv. Efeziërs 2:8" aria-label="Bron slide ${i + 1}" maxlength="80"></div>`).join('');
+}
+const slideEdRead = d => [...d.querySelectorAll('.slide-card')].map(c => ({ kop: c.querySelector('[data-k=kop]').value.trim(), tekst: c.querySelector('[data-k=tekst]').value.trim(), bron: c.querySelector('[data-k=bron]').value.trim() }));
+const slideEdBody = d => slideEdRead(d).filter(s => s.kop || s.tekst).map(s => [s.kop || (s.tekst ? '' : ''), s.tekst, s.bron ? 'Bron: ' + s.bron : ''].filter((x, j) => x || (j === 0 && false)).join('\n')).join('\n---\n');
+function bindSlideEd(d) {
+  const ed = d.querySelector('#slideEd'); if (!ed) return;
+  const paint = (list, focus) => { ed.innerHTML = slideEdRows(list); if (focus != null) ed.querySelectorAll('.slide-card')[focus]?.querySelector('input')?.focus(); };
+  d.addEventListener('click', e => {
+    if (e.target.closest('[data-addslide]')) { const l = slideEdRead(d); l.push({ kop: '', tekst: '', bron: '' }); paint(l, l.length - 1); return; }
+    const c = e.target.closest('.slide-card'); if (!c) return; const i = +c.dataset.i, l = slideEdRead(d);
+    const mv = e.target.closest('[data-slmove]'); if (mv) { const j = i + +mv.dataset.slmove; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; paint(l, j); }
+    if (e.target.closest('[data-sldel]') && l.length > 1) { l.splice(i, 1); paint(l, Math.max(0, i - 1)); }
   });
 }
 function postFormType(d) { d.querySelectorAll('.chipset label.chip').forEach(l => l.setAttribute('aria-pressed', l.querySelector('input').checked)); const t = (d.querySelector('[name=type]:checked') || d.querySelector('[name=type]'))?.value || 'post'; d.querySelectorAll('[data-for]').forEach(x => x.hidden = !x.dataset.for.split(' ').includes(t)); const td = d.querySelector('#typeDesc'); if (td) td.textContent = CTYPES[t].desc; }
@@ -2306,7 +2365,7 @@ function pollGrid(kind, id, people, { canChoose, chooseAct }) {
   return `<div class="tbl-wrap"><table class="poll"><thead><tr><th class="who-h"><span class="sr">Wie</span></th>${os.map(o => { const d = pd(o.date); return `<th class="${sc(o) === best && best > 0 ? 'best' : ''}"><small>${DOW_S[d.getDay()]}</small><b>${d.getDate()} ${MON_S[d.getMonth()]}</b><small>${o.time_start ? o.time_start + (o.time_end ? '–' + o.time_end : '') : 'hele dag'}</small></th>`; }).join('')}</tr></thead>
     <tbody>${order.map(uid => `<tr class="${uid === ME.id ? 'me' : ''}"><th><span class="who">${av(uid, 'sm')}<span>${esc(nameOf(uid))}${uid === ME.id ? ' (jij)' : ''}</span></span></th>${os.map(o => cell(o, uid)).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th>Kan</th>${os.map(o => `<td class="${sc(o) === best && best > 0 ? 'best' : ''}"><b>${vs.filter(v => v.optie_id === o.id && v.value === 'ja').length}</b><small>/${people.length}</small>${canChoose ? `<button class="btn sm${sc(o) === best && best > 0 ? ' primary' : ''}" data-act="${chooseAct}" data-id="${id}" data-opt="${o.id}">Vastleggen</button>` : ''}</td>`).join('')}</tr></tfoot></table></div>
-    ${me ? `<p class="poll-help">Klik op je eigen vakjes: <span class="vmark ja">${ICON.check}</span> kan, <span class="vmark misschien"><b>?</b></span> misschien, <span class="vmark nee">${ICON.x}</span> kan niet.${missingVotes(kind, id, ME.id) ? ` <b>Nog ${missingVotes(kind, id, ME.id)} in te vullen.</b>` : ''}</p>` : ''}`;
+    ${me ? `<p class="poll-help"><button type="button" class="linkish" data-act="polltip">Hoe werkt dit?</button> Tik op je eigen vakjes, elke tik een stap verder: <span class="vmark ja">${ICON.check}</span> kan, <span class="vmark misschien"><b>?</b></span> misschien, <span class="vmark nee">${ICON.x}</span> kan niet.${missingVotes(kind, id, ME.id) ? ` <b>Nog ${missingVotes(kind, id, ME.id)} in te vullen.</b>` : ''}</p>` : ''}`;
 }
 
 function optionRows(list) {
@@ -2841,6 +2900,7 @@ async function passkeySheet() {
     onSubmit: async () => { await store.passkeyAdd(); lsSet('vy-pk', '1'); toast('Passkey toegevoegd. Voortaan log je in met één tik.'); } });
 }
 const ACT = {
+  polltip: () => { lsSet('vy-tip-poll', ''); localStorage.removeItem('vy-tip-poll'); pollTip(); },
   passkeys: () => passkeySheet(),
   side: () => { if (innerWidth <= 760) $('#app').classList.toggle('side-open'); else { UI.side = !UI.side; $('#app').classList.toggle('side-closed', !UI.side); saveUI(); } },
   back: () => history.back(), fwd: () => history.forward(),
@@ -3265,7 +3325,7 @@ const TOURS = {
     { page: 'concepten', el: '#content', title: 'Definitief maken', text: 'Klaar? Maak de schets definitief. Dan kan de hele crew reageren en zich aanmelden als figurant.', more: 'Op de pagina van een concept zie je de reacties, wie meedoet en welke rollen nog open zijn. Is het gefilmd? Dan kun je er meteen een reel van maken.' }
   ] },
   uitleg: { name: 'Postmaker', desc: 'Posts en videoposts klaarzetten.', role: 'uitleg', min: 1, steps: [
-    { page: 'uitleg', el: '#barAction', title: 'Nieuwe content', text: 'Kies Post of Videopost en schrijf de tekst per slide. Zet een regel met --- tussen de slides.', more: 'De eerste regel van een slide wordt de kop. Een regel die begint met “Bron:” wordt de bron. Bij een videopost beschrijf je welk stuk uit de preek je gebruikt.' },
+    { page: 'uitleg', el: '#barAction', title: 'Nieuwe content', text: 'Kies Post of Videopost en vul per slide een kop, tekst en eventueel een bron in. Met Slide toevoegen maak je er meer.', more: 'De eerste regel van een slide wordt de kop. Een regel die begint met “Bron:” wordt de bron. Bij een videopost beschrijf je welk stuk uit de preek je gebruikt.' },
     { page: 'uitleg', el: '#content', title: 'Van tekst naar ontwerp', text: 'Eerst keurt de crew de tekst goed. Daarna maak je het ontwerp zelf, of laat je het aan de vormgever over.', more: 'Kies ook een postdatum. Dan staat het item in de agenda en weet iedereen wanneer het online komt.' }
   ] },
   vormgever: { name: 'Vormgever', desc: 'Ontwerpen voor alle content.', role: 'vormgever', min: 1, steps: [
@@ -3585,6 +3645,10 @@ function vicDemo(body) {
 }
 
 const CHANGELOG = [
+  { v: '2.2', date: '2026-12-18', title: 'Podcast en slides', items: [
+    { t: 'Podcast', d: 'Nieuwe pagina Podcast: stel gasten voor die kunnen aanschuiven, met functie, beschrijving en telefoonnummer. Tik op Interessant als je iemand een goed idee vindt.', page: 'podcast' },
+    { t: 'Slides invullen', d: 'Bij een post of videopost vul je nu per slide een kop, tekst en bron in. Geen streepjes meer. Slides kun je toevoegen, verschuiven en verwijderen.', page: 'uitleg' },
+    { t: 'Datumprikker', d: 'Een korte uitleg hoe je je beschikbaarheid doorgeeft, en de tabel blijft nu op dezelfde plek staan als je tikt.', page: 'planning' } ] },
   { v: '2.1', date: '2026-12-17', title: 'Veiliger', items: [
     { t: 'Inloggen met een passkey', d: 'Log in met Face ID, Touch ID of je vingerafdruk. Voeg je passkey toe bij Account › Passkey en kies daarna op het inlogscherm Inloggen met passkey.' },
     { t: 'Extra beveiliging', d: 'Achter de schermen is de app beter beveiligd. Heb je de agenda in je telefoon gezet? Maak dan bij Agenda een nieuwe agendalink, want de oude werkt niet meer.' },
@@ -3684,6 +3748,47 @@ function updatesCard() {
     </div>
     <button class="btn gold idea-btn" data-act="newidea">${ICON.idea}<span>Idee indienen</span><small>Wat kan beter? Laat het weten.</small></button></section>`;
 }
+const POD_ST = { idee: ['Idee', '#8a8a93'], benaderd: ['Benaderd', '#4cb8f5'], komt: ['Komt!', '#398c7b'], niet: ['Gaat niet door', '#d62828'] };
+const podMine = g => g.created_by === ME.id || can.beheer();
+VIEWS.podcast = () => {
+  const likes = g => DB.podcast_likes.filter(l => l.gast_id === g.id);
+  const order = ['komt', 'benaderd', 'idee', 'niet'];
+  const list = DB.podcast_gasten.slice().sort((a, b) => order.indexOf(a.status || 'idee') - order.indexOf(b.status || 'idee') || likes(b).length - likes(a).length || b.created_at.localeCompare(a.created_at));
+  return { title: 'Podcast', action: `<button class="btn primary" data-act="podnew">${ICON.plus} Gast voorstellen</button>`,
+    html: `${ph('Podcast', 'Brainstorm wie er kan aanschuiven. Zet er een functie en beschrijving bij, en het nummer als je het hebt. Tik op Interessant als je iemand een goed idee vindt.')}
+    ${list.length ? `<div class="pod-list">${list.map(g => { const [sn, sc] = POD_ST[g.status || 'idee'], ls = likes(g), mine = ls.some(l => l.user_id === ME.id), ph = g.phone;
+      return `<article class="pod-card"><div class="pod-h"><span class="av">${esc((g.name || '?').trim()[0] || '?').toUpperCase()}</span><div class="main-t"><b>${esc(g.name)}</b>${g.functie ? `<small>${esc(g.functie)}</small>` : ''}</div>
+        ${podMine(g) ? `<select class="input pod-st" data-act="podstatus" data-id="${g.id}" aria-label="Status" style="--c:${sc}">${order.map(k => opt(k, POD_ST[k][0], (g.status || 'idee') === k)).join('')}</select>` : `<span class="badge" style="--c:${sc}">${sn}</span>`}</div>
+        ${g.beschrijving ? `<p class="pod-txt">${esc(g.beschrijving)}</p>` : ''}
+        <div class="pod-f"><button class="btn sm${mine ? ' on' : ''}" data-act="podlike" data-id="${g.id}" aria-pressed="${mine}">${ICON.check} Interessant${ls.length ? ' · ' + ls.length : ''}</button>
+          ${ph ? `<a class="btn sm wa" href="${waLink(ph)}" target="_blank" rel="noopener">${ICON_WA} ${esc(fmtPhone(ph))}</a>` : ''}
+          <span class="spacer"></span><small>${esc(nameOf(g.created_by).split(' ')[0])} · ${ago(g.created_at)}</small>
+          ${podMine(g) ? `<button class="btn sm plain" data-act="podedit" data-id="${g.id}">Aanpassen</button>` : ''}</div></article>`; }).join('')}</div>`
+      : `<div class="empty-state"><b>Nog geen ideeën voor gasten</b><p>Wie zou je graag in de podcast willen? Een dominee, iemand met een bijzonder verhaal, een muzikant? Stel de eerste gast voor.</p><button class="btn primary" data-act="podnew">Gast voorstellen</button></div>`}` };
+};
+function podSheet(g) {
+  const isNew = !g; g = g || { name: '', functie: '', phone: '', beschrijving: '' };
+  sheet({ title: isNew ? 'Gast voorstellen' : 'Gast aanpassen', submit: isNew ? 'Voorstellen' : 'Opslaan', danger: false,
+    body: `<label class="field"><span>Naam</span><input name="name" value="${esc(g.name)}" maxlength="80" placeholder="Bijv. Jan de Vries"></label>
+      <label class="field"><span>Functie</span><input name="functie" value="${esc(g.functie || '')}" maxlength="80" placeholder="Bijv. jeugdwerker, predikant, ondernemer"></label>
+      <label class="field"><span>Telefoonnummer</span><input name="phone" type="tel" value="${esc(g.phone ? fmtPhone(g.phone) : '')}" placeholder="06 12345678" autocomplete="off"><small>Mag leeg. Alleen de crew ziet het, gasten niet.</small></label>
+      <label class="field"><span>Beschrijving</span><textarea name="beschrijving" maxlength="1000" placeholder="Waarom deze gast? Waar zou het gesprek over kunnen gaan?">${esc(g.beschrijving || '')}</textarea></label>
+      ${!isNew ? '<button type="button" class="btn sm plain danger-t" data-poddel>Verwijderen</button>' : ''}`,
+    onOpen: d => d.querySelector('[data-poddel]')?.addEventListener('click', () => { d.close(); d.remove(); confirmSheet('Gast verwijderen?', `${esc(g.name)} verdwijnt uit de brainstorm.`, 'Verwijderen', async () => { await store.remove('podcast_gasten', g.id); toast('Verwijderd'); }); }),
+    onSubmit: async (fd, d) => {
+      const name = fd.get('name').trim(); if (!name) return fieldErr(d, 'name', 'Vul een naam in.');
+      const raw = fd.get('phone').trim(), phone = raw ? normPhone(raw) : null; if (raw && !phone) return fieldErr(d, 'phone', 'Dit nummer klopt niet. Bijv. 06 12345678.');
+      const row = { name, functie: fd.get('functie').trim(), phone, beschrijving: fd.get('beschrijving').trim() };
+      if (isNew) { await store.insert('podcast_gasten', { ...row, status: 'idee', created_by: ME.id }); toast('Gast voorgesteld'); }
+      else { await store.update('podcast_gasten', g.id, row); toast('Aangepast'); }
+    } });
+}
+Object.assign(ACT, {
+  podnew: () => podSheet(),
+  podedit: el => podSheet(DB.podcast_gasten.find(g => g.id === el.dataset.id)),
+  podlike: el => { const l = DB.podcast_likes.find(x => x.gast_id === el.dataset.id && x.user_id === ME.id); act(() => l ? store.remove('podcast_likes', l.id) : store.insert('podcast_likes', { gast_id: el.dataset.id, user_id: ME.id })); },
+});
+Object.assign(CHANGE, { podstatus: el => act(() => store.update('podcast_gasten', el.dataset.id, { status: el.value }), 'Status aangepast') });
 VIEWS.ideeen = () => {
   const order = ['nieuw', 'bekeken', 'gepland', 'gedaan', 'niet'];
   const list = DB.ideas.slice().sort((a, b) => order.indexOf(a.status || 'nieuw') - order.indexOf(b.status || 'nieuw') || b.created_at.localeCompare(a.created_at));
